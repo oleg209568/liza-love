@@ -27,7 +27,7 @@
     .instructions { background: rgba(255,255,255,0.07); border-radius: 16px; padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55; color: #ffd6eb; margin-bottom: 20px; }
     .btn-start { display: block; width: 100%; padding: 14px 20px; border-radius: 16px; background: linear-gradient(90deg, #ff2a85, #ff6bb5); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
 
-        .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
     .modal-backdrop.open { opacity: 1; visibility: visible; }
     .compliment-card { max-width: 370px; width: 100%; border-radius: 24px; padding: 24px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.42); max-height: 86vh; overflow-y: auto; }
     .c-icon { font-size: 44px; margin-bottom: 10px; }
@@ -75,6 +75,7 @@
     <button class="c-close" onclick="document.getElementById('grand-finale').classList.remove('show')">Любоваться нашей вселенной 🌌</button>
   </div>
   <script>
+
 
         const modalBackdrop = document.getElementById('modalBackdrop'), complimentCard = document.getElementById('complimentCard');
     const cIcon = document.getElementById('cIcon'), cTitle = document.getElementById('cTitle'), cText = document.getElementById('cText');
@@ -124,6 +125,7 @@
     function bindBuf(data, name, size) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); const loc = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); }
     bindBuf(posArr, 'aPos', 3); bindBuf(colArr, 'aColor', 3); bindBuf(sizeArr, 'aSize', 1); bindBuf(typeArr, 'aType', 1);
     const uTimeLoc = gl.getUniformLocation(prog, 'uTime'), uRotYLoc = gl.getUniformLocation(prog, 'uRotY'), uRotXLoc = gl.getUniformLocation(prog, 'uRotX'), uZoomLoc = gl.getUniformLocation(prog, 'uZoom'), uAspectLoc = gl.getUniformLocation(prog, 'uAspect');
+
 
         const layer = document.getElementById('labels-layer'), items = new Array();
     let wasMoved = false, openedCount = 0;
@@ -179,4 +181,3 @@
   </script>
 </body>
 </html>
-
