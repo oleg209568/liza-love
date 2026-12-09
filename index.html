@@ -20,13 +20,14 @@
     #start-toggle { display: none; }
     #start-toggle:checked ~ .overlay { opacity: 0; visibility: hidden; pointer-events: none; }
     .overlay { position: fixed; inset: 0; z-index: 999; background: radial-gradient(circle at center, #1d072b 0%, #030008 100%); display: flex; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.4s, visibility 0.4s; }
-    .welcome-card { max-width: 380px; width: 100%; background: linear-gradient(160deg, rgba(48,15,62,0.98), rgba(18,6,26,0.99)); border: 1px solid rgba(255,115,185,0.55); border-radius: 24px; padding: 26px 20px; text-align: center; box-shadow: 0 0 45px rgba(255,42,133,0.35); }
+    .welcome-card { max-width: 380px; width: 100%; background: linear-gradient(160deg, rgba(48,15,62,0.98), rgba(18,6,26,0.99)); border: 1px solid rgba(255,115,185,0.55); border-radius: 24px; padding: 26px 20px; text-align: center; }
     .welcome-emoji { font-size: 40px; margin-bottom: 10px; }
     .welcome-title { font-size: 22px; font-weight: 800; margin-bottom: 10px; color: #ff99cc; }
     .welcome-desc { font-size: 14px; line-height: 1.5; color: #ffe6f4; margin-bottom: 16px; }
     .instructions { background: rgba(255,255,255,0.07); border-radius: 16px; padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55; color: #ffd6eb; margin-bottom: 20px; }
     .btn-start { display: block; width: 100%; padding: 14px 20px; border-radius: 16px; background: linear-gradient(90deg, #ff2a85, #ff6bb5); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+
+        .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
     .modal-backdrop.open { opacity: 1; visibility: visible; }
     .compliment-card { max-width: 370px; width: 100%; border-radius: 24px; padding: 24px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.42); max-height: 86vh; overflow-y: auto; }
     .c-icon { font-size: 44px; margin-bottom: 10px; }
@@ -74,7 +75,8 @@
     <button class="c-close" onclick="document.getElementById('grand-finale').classList.remove('show')">Любоваться нашей вселенной 🌌</button>
   </div>
   <script>
-    const modalBackdrop = document.getElementById('modalBackdrop'), complimentCard = document.getElementById('complimentCard');
+
+        const modalBackdrop = document.getElementById('modalBackdrop'), complimentCard = document.getElementById('complimentCard');
     const cIcon = document.getElementById('cIcon'), cTitle = document.getElementById('cTitle'), cText = document.getElementById('cText');
     const counterBox = document.getElementById('counterBox'), finalBtn = document.getElementById('final-btn');
     const grandFinale = document.getElementById('grand-finale'), closeModalBtn = document.getElementById('closeModalBtn');
@@ -195,10 +197,3 @@
         const hy = -5.5 * cosX, hz = -5.5 * sinX, hDepth = 36.0 + hz;
         if (hDepth > 2) { const hSc = Math.max(0.65, Math.min(1.35, (fov / hDepth) / 19)); finalBtn.style.transform = `translate3d(${cx.toFixed(1)}px, ${(cy + hy * (fov / hDepth)).toFixed(1)}px, 0) translate(-50%, -50%) scale(${hSc.toFixed(2)})`; }
       }
-      requestAnimationFrame(render);
-    }
-    requestAnimationFrame(render);
-  </script>
-</body>
-</html>
-
