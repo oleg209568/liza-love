@@ -26,8 +26,7 @@
     .welcome-desc { font-size: 14px; line-height: 1.5; color: #ffe6f4; margin-bottom: 16px; }
     .instructions { background: rgba(255,255,255,0.07); border-radius: 16px; padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55; color: #ffd6eb; margin-bottom: 20px; }
     .btn-start { display: block; width: 100%; padding: 14px 20px; border-radius: 16px; background: linear-gradient(90deg, #ff2a85, #ff6bb5); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-
-        .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
     .modal-backdrop.open { opacity: 1; visibility: visible; }
     .compliment-card { max-width: 370px; width: 100%; border-radius: 24px; padding: 24px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.42); max-height: 86vh; overflow-y: auto; }
     .c-icon { font-size: 44px; margin-bottom: 10px; }
@@ -81,16 +80,13 @@
     const counterBox = document.getElementById('counterBox'), finalBtn = document.getElementById('final-btn');
     const grandFinale = document.getElementById('grand-finale'), closeModalBtn = document.getElementById('closeModalBtn');
     let isFinalStep = false;
-    closeModalBtn.addEventListener('click', () => {
-      modalBackdrop.classList.remove('open');
-      if (isFinalStep) { isFinalStep = false; closeModalBtn.textContent = 'Вернуться к звёздам 💖'; grandFinale.classList.add('show'); }
-    });
-    modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('open'); });
+    closeModalBtn.onclick = () => { modalBackdrop.classList.remove('open'); if (isFinalStep) { isFinalStep = false; closeModalBtn.textContent = 'Вернуться к звёздам 💖'; grandFinale.classList.add('show'); } };
+    modalBackdrop.onclick = e => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('open'); };
 
     const canvas = document.getElementById('gl'), gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
-    let W = 0, H = 0;
+    let W = window.innerWidth, H = window.innerHeight;
     function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
-    resize(); window.addEventListener('resize', resize);
+    resize(); window.onresize = resize;
 
     const vs = `attribute vec3 aPos; attribute vec3 aColor; attribute float aSize; attribute float aType; uniform float uTime; uniform float uRotY; uniform float uRotX; uniform float uZoom; uniform float uAspect; varying vec3 vColor; void main() { vec3 p = aPos; if (aType < 0.5) { float a = uTime * 0.24; float c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; } else if (aType < 1.5) { float beat = 1.0 + sin(uTime * 3.1) * 0.055; float a = sin(uTime * 0.8) * 0.38; float c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; p *= beat; p.y -= 4.8; } else { float a = uTime * 0.04; float c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; } float cy = cos(uRotY), sy = sin(uRotY); p.xz = mat2(cy, -sy, sy, cy) * p.xz; float cx = cos(uRotX), sx = sin(uRotX); p.yz = mat2(cx, -sx, sx, cx) * p.yz; float depth = 36.0 + p.z; float fov = 1.85 * uZoom; gl_Position = vec4((p.x * fov) / uAspect, -p.y * fov, 0.0, depth); gl_PointSize = clamp((aSize * sqrt(uZoom) * 16.0) / depth, 1.5, 4.8); vColor = aColor * clamp(38.0 / depth, 0.45, 1.25); }`;
     const fs = `precision lowp float; varying vec3 vColor; void main() { vec2 c = gl_PointCoord - 0.5; if (dot(c, c) > 0.25) discard; gl_FragColor = vec4(vColor, 1.0); }`;
@@ -100,83 +96,73 @@
 
     const galCount = 1650, heartCount = 750, bgStarsCount = 650, total = galCount + heartCount + bgStarsCount;
     const posArr = new Float32Array(total * 3), colArr = new Float32Array(total * 3), sizeArr = new Float32Array(total), typeArr = new Float32Array(total);
+    let idxP = 0, idxS = 0;
+    function addPt(x, y, z, r, g, b, sz, tp) {
+      posArr.set(Float32Array.of(x, y, z), idxP); colArr.set(Float32Array.of(r, g, b), idxP); idxP += 3;
+      sizeArr.set(Float32Array.of(sz), idxS); typeArr.set(Float32Array.of(tp), idxS); idxS++;
+    }
     for (let i = 0; i < galCount; i++) {
-      const r = Math.pow(Math.random(), 1.22) * 26.5 + 1.2, branch = (i % 5) * ((Math.PI * 2) / 5), spin = r * 0.42, spread = r / 9.5;
-      posArr.set(Float32Array.of(Math.cos(branch + spin) * r + (Math.random() - 0.5) * 2.2 * spread, (Math.random() - 0.5) * 1.1 + 3.2, Math.sin(branch + spin) * r + (Math.random() - 0.5) * 2.2 * spread), i * 3);
+      const r = Math.pow(Math.random(), 1.22) * 26.5 + 1.2, branch = (i % 5) * 1.2566, spin = r * 0.42, sp = r / 9.5;
       let cr = 0.25, cg = 0.85, cb = 1.0;
       if (r < 6.0) { cr = 1.0; cg = 0.9; cb = 0.65; } else if (r < 12.5) { cr = 1.0; cg = 0.24; cb = 0.68; } else if (r < 19.5) { cr = 0.72; cg = 0.24; cb = 1.0; }
-      colArr.set(Float32Array.of(cr, cg, cb), i * 3); sizeArr.set(Float32Array.of(2.1 + Math.random() * 2.3), i); typeArr.set(Float32Array.of(0.0), i);
+      addPt(Math.cos(branch + spin) * r + (Math.random() - 0.5) * 2.2 * sp, (Math.random() - 0.5) * 1.1 + 3.2, Math.sin(branch + spin) * r + (Math.random() - 0.5) * 2.2 * sp, cr, cg, cb, 2.1 + Math.random() * 2.3, 0);
     }
     for (let j = 0; j < heartCount; j++) {
-      const i = galCount + j, t = Math.random() * Math.PI * 2, u = (Math.random() - 0.5) * 2, shell = 0.86 + Math.random() * 0.16;
+      const t = Math.random() * 6.283, u = (Math.random() - 0.5) * 2, sh = 0.86 + Math.random() * 0.16;
       const hx = 16 * Math.pow(Math.sin(t), 3), hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)), hz = u * 4.5 * Math.sin(t);
-      posArr.set(Float32Array.of(hx * 0.35 * shell, hy * 0.35 * shell, hz * 0.35 * shell), i * 3);
-      if (j % 4 === 0) colArr.set(Float32Array.of(1.0, 0.94, 0.98), i * 3); else colArr.set(Float32Array.of(1.0, 0.22, 0.66), i * 3);
-      sizeArr.set(Float32Array.of(2.3 + Math.random() * 2.0), i); typeArr.set(Float32Array.of(1.0), i);
+      const isW = j % 4 === 0;
+      addPt(hx * 0.35 * sh, hy * 0.35 * sh, hz * 0.35 * sh, 1.0, isW ? 0.94 : 0.22, isW ? 0.98 : 0.66, 2.3 + Math.random() * 2.0, 1);
     }
     for (let k = 0; k < bgStarsCount; k++) {
-      const i = galCount + heartCount + k, rad = 14 + Math.random() * 34, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
-      posArr.set(Float32Array.of(rad * Math.sin(ph) * Math.cos(th), rad * Math.cos(ph), rad * Math.sin(ph) * Math.sin(th)), i * 3);
-      const pick = k % 5;
-      if (pick === 0) colArr.set(Float32Array.of(1.0, 0.85, 0.35), i * 3); else if (pick === 1) colArr.set(Float32Array.of(1.0, 0.35, 0.78), i * 3); else if (pick === 2) colArr.set(Float32Array.of(0.35, 0.88, 1.0), i * 3); else if (pick === 3) colArr.set(Float32Array.of(0.75, 0.45, 1.0), i * 3); else colArr.set(Float32Array.of(1.0, 1.0, 1.0), i * 3);
-      sizeArr.set(Float32Array.of(1.8 + Math.random() * 2.4), i); typeArr.set(Float32Array.of(2.0), i);
+      const rad = 14 + Math.random() * 34, th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), p = k % 5;
+      let cr = 1, cg = 1, cb = 1;
+      if (p === 0) { cg = 0.85; cb = 0.35; } else if (p === 1) { cg = 0.35; cb = 0.78; } else if (p === 2) { cr = 0.35; cg = 0.88; } else if (p === 3) { cr = 0.75; cg = 0.45; }
+      addPt(rad * Math.sin(ph) * Math.cos(th), rad * Math.cos(ph), rad * Math.sin(ph) * Math.sin(th), cr, cg, cb, 1.8 + Math.random() * 2.4, 2);
     }
     function bindBuf(data, name, size) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); const loc = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); }
     bindBuf(posArr, 'aPos', 3); bindBuf(colArr, 'aColor', 3); bindBuf(sizeArr, 'aSize', 1); bindBuf(typeArr, 'aType', 1);
     const uTimeLoc = gl.getUniformLocation(prog, 'uTime'), uRotYLoc = gl.getUniformLocation(prog, 'uRotY'), uRotXLoc = gl.getUniformLocation(prog, 'uRotX'), uZoomLoc = gl.getUniformLocation(prog, 'uZoom'), uAspectLoc = gl.getUniformLocation(prog, 'uAspect');
 
-        const compliments = Array.of(
-      { label: 'МОЙ ГЛАВНЫЙ ЛУЧИК ☀️', icon: '☀️💖', title: 'Ты — мой главный лучик', text: 'Даже в самый тяжёлый и хмурый день одно твоё сообщение или кружочек сразу поднимают мне настроение. Спасибо, что ты появилась в моей жизни!', bg: 'linear-gradient(145deg, #5c164e, #9b2266)' },
-      { label: 'ОБОЖАЮ ТВОЮ УЛЫБКУ 😊', icon: '😊✨', title: 'Твоя улыбка — чистая магия', text: 'Когда ты смеёшься и улыбаешься, всё вокруг становится проще и теплее. Обещай в новом году улыбаться как можно чаще!', bg: 'linear-gradient(145deg, #4a154b, #b82973)' },
-      { label: 'МОЯ ВРЕДНАЯ ПРИНЦЕССА 👑', icon: '👑😈', title: 'Самая милая вредность', text: 'Даже когда ты включаешь строгую или вредную мадам, я всё равно знаю, какая ты добрая, искренняя и нежная внутри.', bg: 'linear-gradient(145deg, #3b185f, #7a288a)' },
-      { label: 'ТЫ ВНЕ КОНКУРЕНЦИИ 💎', icon: '💎✨', title: 'Никто с тобой не сравнится', text: 'В целой вселенной миллиарды звёзд, но мне нужна только одна — ты. Для меня ты всегда на первом месте и вне конкуренции.', bg: 'linear-gradient(145deg, #1b2845, #5b2a86)' },
-      { label: 'С НОВЫМ ГОДОМ, ЛИЗА 🎄', icon: '🎄🥂', title: 'Волшебного 2027 года!', text: 'Пусть в этом году сбудутся все твои мечты, учёба даётся легко, а рядом всегда буду я — чтобы обнять, поддержать и порадовать.', bg: 'linear-gradient(145deg, #143642, #6b1d5c)' },
-      { label: 'Я ❤️ ЛИЗУ', icon: '❤️‍🔥♾️', title: 'Просто о главном', text: 'Ты — лучшее, что случилось со мной перед этим Новым годом. Очень сильно тебя ценю и дорожу каждой нашей минутой.', bg: 'linear-gradient(145deg, #6b0f2b, #a81c51)' },
-      { label: 'ВСЕГДА РЯДОМ С ТОБОЙ 🛡️', icon: '🫂💫', title: 'Твоя опора и защита', text: 'Если вдруг станет грустно, тяжело или навалится усталость — просто напиши или позвони. Я всегда на твоей стороне.', bg: 'linear-gradient(145deg, #231942, #5e548e)' },
-      { label: 'СЛАДКИЙ КУПОН 🍬', icon: '🍓🎁', title: 'Секретный новогодний купон!', text: 'Этот купон даёт тебе право на внезапные вкусняшки, долгие обнимашки и прогулку в любое время, когда ты сама захочешь!', bg: 'linear-gradient(145deg, #72195a, #c83e74)' },
-      { label: 'ТВОИ ГЛАЗА КАК КОСМОС 🌌', icon: '👀🌌', title: 'В них можно утонуть', text: 'Каждый раз, когда смотрю на тебя или твои кружочки, ловлю себя на мысли, какая же ты невероятно красивая.', bg: 'linear-gradient(145deg, #1d1e4e, #6d28d9)' },
-      { label: 'МОЙ ГЛАВНЫЙ СТИМУЛ 🚀', icon: '🔥🚀', title: 'Ты делаешь меня лучше', text: 'Рядом с тобой хочется двигаться вперёд, решать любые проблемы и становиться сильнее каждый день.', bg: 'linear-gradient(145deg, #581c87, #be185d)' },
-      { label: 'НАШИ ОБНИМАШКИ 🤍', icon: '🤍✨', title: 'Самое уютное место на Земле', text: 'Когда обнимаю тебя — время будто останавливается, и все проблемы сразу уходят на второй план.', bg: 'linear-gradient(145deg, #831843, #db2777)' },
-      { label: 'МОЯ МАЛЕНЬКАЯ ДЕВОЧКА 🌸', icon: '🌸💕', title: 'Будь самой счастливой', text: 'Я сделаю всё, чтобы в 2027 году твои глаза светились только от счастья и радости, моя хорошая.', bg: 'linear-gradient(145deg, #4c1d95, #ec4899)' }
-    );
-    const layer = document.getElementById('labels-layer'), items = new Array();
+        const layer = document.getElementById('labels-layer'), items = new Array();
     let wasMoved = false, openedCount = 0;
-    compliments.forEach((item, idx) => {
-      const el = document.createElement('div'); el.className = 'orbit-tag'; el.textContent = item.label;
+    function addTag(idx, label, icon, title, text, bg) {
+      const el = document.createElement('div'); el.className = 'orbit-tag'; el.textContent = label;
       let isRead = false;
       const openCard = e => {
         e.stopPropagation();
-        if (!isRead) {
-          isRead = true; openedCount++; el.classList.add('read'); el.textContent = '✓ ' + item.label;
-          counterBox.textContent = `Открыто открыток: ${openedCount} / ${compliments.length} 💖`;
-          if (openedCount >= compliments.length) { counterBox.textContent = '✨ ВСЕ 12 ОТКРЫТОК ОТКРЫТЫ! НАЖМИ НА СЕРДЦЕ ✨'; finalBtn.style.display = 'block'; }
-        }
-        cIcon.textContent = item.icon; cTitle.textContent = item.title; cText.textContent = item.text; complimentCard.style.background = item.bg; modalBackdrop.classList.add('open');
+        if (!isRead) { isRead = true; openedCount++; el.classList.add('read'); el.textContent = '✓ ' + label; counterBox.textContent = 'Открыто открыток: ' + openedCount + ' / 12 💖'; if (openedCount >= 12) { counterBox.textContent = '✨ ВСЕ 12 ОТКРЫТОК ОТКРЫТЫ! НАЖМИ НА СЕРДЦЕ ✨'; finalBtn.style.display = 'block'; } }
+        cIcon.textContent = icon; cTitle.textContent = title; cText.textContent = text; complimentCard.style.background = bg; modalBackdrop.classList.add('open');
       };
-      el.addEventListener('click', openCard); el.addEventListener('touchend', e => { if (!wasMoved) openCard(e); });
+      el.onclick = openCard; el.ontouchend = e => { if (!wasMoved) openCard(e); };
       layer.appendChild(el);
-      items.push({ el, radius: 9.2 + (idx % 4) * 3.6, angle: (idx / compliments.length) * Math.PI * 2, y: 2.5 - (idx % 4) * 0.9, speed: 0.24 + (idx % 2) * 0.09 });
-    });
-    const openFinal = e => {
-      e.stopPropagation(); isFinalStep = true; cIcon.textContent = '👑💖🎄'; cTitle.textContent = 'С Новым 2027 годом, моя Лиза!';
-      cText.textContent = 'Ты открыла все 12 звёздочек, но самое главное я оставил напоследок.\n\nСпасибо тебе за каждую улыбку, за твоё тепло, за то, что терпишь мой характер и делаешь меня по-настоящему счастливым. Ты — самый дорогой и близкий мне человек.\n\nЯ хочу, чтобы в новом году мы прошли через всё вместе, держась за руки. Я всегда буду рядом — беречь тебя, радовать и обнимать. С Новым годом, мой главный лучик! ❤️';
-      complimentCard.style.background = 'linear-gradient(145deg, #7f1d1d, #be185d, #6d28d9)'; closeModalBtn.textContent = 'Нажми сюда... ✨'; modalBackdrop.classList.add('open');
-    };
-    finalBtn.addEventListener('click', openFinal); finalBtn.addEventListener('touchend', e => { if (!wasMoved) openFinal(e); });
-    const heartEmojis = Array.of('💖', '❤️', '💕', '💗', '💓', '💘');
-    for (let i = 0; i < 34; i++) {
-      const el = document.createElement('div'); el.className = 'orbit-icon'; el.textContent = heartEmojis.at(i % heartEmojis.length);
-      layer.appendChild(el);
-      items.push({ el, radius: 5.5 + Math.random() * 19, angle: Math.random() * Math.PI * 2, y: (Math.random() - 0.5) * 10, speed: 0.28 + Math.random() * 0.35 });
+      items.push({ el, radius: 9.2 + (idx % 4) * 3.6, angle: (idx / 12) * 6.283, y: 2.5 - (idx % 4) * 0.9, speed: 0.24 + (idx % 2) * 0.09 });
     }
+    addTag(0, 'МОЙ ГЛАВНЫЙ ЛУЧИК ☀️', '☀️💖', 'Ты — мой главный лучик', 'Даже в самый тяжёлый и хмурый день одно твоё сообщение или кружочек сразу поднимают мне настроение. Спасибо, что ты появилась в моей жизни!', 'linear-gradient(145deg, #5c164e, #9b2266)');
+    addTag(1, 'ОБОЖАЮ ТВОЮ УЛЫБКУ 😊', '😊✨', 'Твоя улыбка — чистая магия', 'Когда ты смеёшься и улыбаешься, всё вокруг становится проще и теплее. Обещай в новом году улыбаться как можно чаще!', 'linear-gradient(145deg, #4a154b, #b82973)');
+    addTag(2, 'МОЯ ВРЕДНАЯ ПРИНЦЕССА 👑', '👑😈', 'Самая милая вредность', 'Даже когда ты включаешь строгую или вредную мадам, я всё равно знаю, какая ты добрая, искренняя и нежная внутри.', 'linear-gradient(145deg, #3b185f, #7a288a)');
+    addTag(3, 'ТЫ ВНЕ КОНКУРЕНЦИИ 💎', '💎✨', 'Никто с тобой не сравнится', 'В целой вселенной миллиарды звёзд, но мне нужна только одна — ты. Для меня ты всегда на первом месте и вне конкуренции.', 'linear-gradient(145deg, #1b2845, #5b2a86)');
+    addTag(4, 'С НОВЫМ ГОДОМ, ЛИЗА 🎄', '🎄🥂', 'Волшебного 2027 года!', 'Пусть в этом году сбудутся все твои мечты, учёба даётся легко, а рядом всегда буду я — чтобы обнять, поддержать и порадовать.', 'linear-gradient(145deg, #143642, #6b1d5c)');
+    addTag(5, 'Я ❤️ ЛИЗУ', '❤️‍🔥♾️', 'Просто о главном', 'Ты — лучшее, что случилось со мной перед этим Новым годом. Очень сильно тебя ценю и дорожу каждой нашей минутой.', 'linear-gradient(145deg, #6b0f2b, #a81c51)');
+    addTag(6, 'ВСЕГДА РЯДОМ С ТОБОЙ 🛡️', '🫂💫', 'Твоя опора и защита', 'Если вдруг станет грустно, тяжело или навалится усталость — просто напиши или позвони. Я всегда на твоей стороне.', 'linear-gradient(145deg, #231942, #5e548e)');
+    addTag(7, 'СЛАДКИЙ КУПОН 🍬', '🍓🎁', 'Секретный новогодний купон!', 'Этот купон даёт тебе право на внезапные вкусняшки, долгие обнимашки и прогулку в любое время, когда ты сама захочешь!', 'linear-gradient(145deg, #72195a, #c83e74)');
+    addTag(8, 'ТВОИ ГЛАЗА КАК КОСМОС 🌌', '👀🌌', 'В них можно утонуть', 'Каждый раз, когда смотрю на тебя или твои кружочки, ловлю себя на мысли, какая же ты невероятно красивая.', 'linear-gradient(145deg, #1d1e4e, #6d28d9)');
+    addTag(9, 'МОЙ ГЛАВНЫЙ СТИМУЛ 🚀', '🔥🚀', 'Ты делаешь меня лучше', 'Рядом с тобой хочется двигаться вперёд, решать любые проблемы и становиться сильнее каждый день.', 'linear-gradient(145deg, #581c87, #be185d)');
+    addTag(10, 'НАШИ ОБНИМАШКИ 🤍', '🤍✨', 'Самое уютное место на Земле', 'Когда обнимаю тебя — время будто останавливается, и все проблемы сразу уходят на второй план.', 'linear-gradient(145deg, #831843, #db2777)');
+    addTag(11, 'МОЯ МАЛЕНЬКАЯ ДЕВОЧКА 🌸', '🌸💕', 'Будь самой счастливой', 'Я сделаю всё, чтобы в 2027 году твои глаза светились только от счастья и радости, моя хорошая.', 'linear-gradient(145deg, #4c1d95, #ec4899)');
+
+    const openFinal = e => { e.stopPropagation(); isFinalStep = true; cIcon.textContent = '👑💖🎄'; cTitle.textContent = 'С Новым 2027 годом, моя Лиза!'; cText.textContent = 'Ты открыла все 12 звёздочек, но самое главное я оставил напоследок.\n\nСпасибо тебе за каждую улыбку, за твоё тепло, за то, что терпишь мой характер и делаешь меня по-настоящему счастливым. Ты — самый дорогой и близкий мне человек.\n\nЯ хочу, чтобы в новом году мы прошли через всё вместе, держась за руки. Я всегда буду рядом — беречь тебя, радовать и обнимать. С Новым годом, мой главный лучик! ❤️'; complimentCard.style.background = 'linear-gradient(145deg, #7f1d1d, #be185d, #6d28d9)'; closeModalBtn.textContent = 'Нажми сюда... ✨'; modalBackdrop.classList.add('open'); };
+    finalBtn.onclick = openFinal; finalBtn.ontouchend = e => { if (!wasMoved) openFinal(e); };
+    const hearts = '💖❤️💕💗💓💘';
+    for (let i = 0; i < 34; i++) { const el = document.createElement('div'); el.className = 'orbit-icon'; el.textContent = hearts.slice((i % 6) * 2, (i % 6) * 2 + 2); layer.appendChild(el); items.push({ el, radius: 5.5 + Math.random() * 19, angle: Math.random() * 6.283, y: (Math.random() - 0.5) * 10, speed: 0.28 + Math.random() * 0.35 }); }
+
     let rotY = 0, rotX = -0.68, velY = 0, velX = 0, zoom = W < 600 ? 0.65 : 0.95, isDragging = false, lastX = 0, lastY = 0, lastPinch = 0;
-    window.addEventListener('mousedown', e => { if (!e.target.closest('.overlay') && !e.target.closest('.modal-backdrop') && !e.target.closest('#grand-finale')) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = e.clientX; lastY = e.clientY; } });
-    window.addEventListener('mouseup', () => isDragging = false);
-    window.addEventListener('mousemove', e => { if (!isDragging) return; const dx = e.clientX - lastX, dy = e.clientY - lastY; if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wasMoved = true; velY = dx * 0.0065; velX = dy * 0.0055; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = e.clientX; lastY = e.clientY; });
-    window.addEventListener('touchstart', e => { if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop') || e.target.closest('#grand-finale')) return; const t0 = e.touches.item(0), t1 = e.touches.item(1); if (e.touches.length === 1 && t0) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = t0.clientX; lastY = t0.clientY; } else if (e.touches.length === 2 && t0 && t1) { isDragging = false; lastPinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); } }, { passive: true });
-    window.addEventListener('touchend', () => { isDragging = false; lastPinch = 0; });
-    window.addEventListener('touchmove', e => { if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop') || e.target.closest('#grand-finale')) return; const t0 = e.touches.item(0), t1 = e.touches.item(1); if (e.touches.length === 1 && isDragging && t0) { const dx = t0.clientX - lastX, dy = t0.clientY - lastY; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) wasMoved = true; velY = dx * 0.0085; velX = dy * 0.0065; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = t0.clientX; lastY = t0.clientY; } else if (e.touches.length === 2 && t0 && t1) { const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); if (lastPinch > 0 && d > 0) zoom = Math.max(0.28, Math.min(2.1, zoom * (d / lastPinch))); lastPinch = d; } }, { passive: true });
-    window.addEventListener('wheel', e => { zoom = Math.max(0.28, Math.min(2.1, zoom - e.deltaY * 0.0008)); }, { passive: true });
+    window.onmousedown = e => { if (!e.target.closest('.overlay') && !e.target.closest('.modal-backdrop') && !e.target.closest('#grand-finale')) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = e.clientX; lastY = e.clientY; } };
+    window.onmouseup = () => isDragging = false;
+    window.onmousemove = e => { if (!isDragging) return; const dx = e.clientX - lastX, dy = e.clientY - lastY; if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wasMoved = true; velY = dx * 0.0065; velX = dy * 0.0055; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = e.clientX; lastY = e.clientY; };
+    window.ontouchstart = e => { if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop') || e.target.closest('#grand-finale')) return; const t0 = e.touches.item(0), t1 = e.touches.item(1); if (e.touches.length === 1 && t0) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = t0.clientX; lastY = t0.clientY; } else if (e.touches.length === 2 && t0 && t1) { isDragging = false; lastPinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); } };
+    window.ontouchend = () => { isDragging = false; lastPinch = 0; };
+    window.ontouchmove = e => { if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop') || e.target.closest('#grand-finale')) return; const t0 = e.touches.item(0), t1 = e.touches.item(1); if (e.touches.length === 1 && isDragging && t0) { const dx = t0.clientX - lastX, dy = t0.clientY - lastY; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) wasMoved = true; velY = dx * 0.0085; velX = dy * 0.0065; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = t0.clientX; lastY = t0.clientY; } else if (e.touches.length === 2 && t0 && t1) { const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); if (lastPinch > 0 && d > 0) zoom = Math.max(0.28, Math.min(2.1, zoom * (d / lastPinch))); lastPinch = d; } };
+    window.onwheel = e => { zoom = Math.max(0.28, Math.min(2.1, zoom - e.deltaY * 0.0008)); };
     let prev = performance.now(); const start = prev;
     function render(now) {
       const dt = Math.min((now - prev) * 0.001, 0.05); prev = now; const t = (now - start) * 0.001;
@@ -185,15 +171,11 @@
       gl.uniform1f(uTimeLoc, t); gl.uniform1f(uRotYLoc, rotY); gl.uniform1f(uRotXLoc, rotX); gl.uniform1f(uZoomLoc, zoom); gl.uniform1f(uAspectLoc, W / H);
       gl.drawArrays(gl.POINTS, 0, total);
       const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX), fov = H * 0.925 * zoom, cx = W * 0.5, cy = H * 0.5;
-      items.forEach(it => {
-        const a = it.angle + t * it.speed, x = Math.cos(a) * it.radius, z = Math.sin(a) * it.radius, y = it.y + Math.sin(t * 1.5 + a) * 0.3;
-        const x1 = x * cosY - z * sinY, z1 = z * cosY + x * sinY, y2 = y * cosX - z1 * sinX, z2 = z1 * cosX + y * sinX, depth = 36.0 + z2;
-        if (depth <= 2) return;
-        const sc = Math.max(0.45, Math.min(1.35, (fov / depth) / 19));
-        it.el.style.transform = `translate3d(${(cx + x1 * (fov / depth)).toFixed(1)}px, ${(cy + y2 * (fov / depth)).toFixed(1)}px, 0) translate(-50%, -50%) scale(${sc.toFixed(2)})`;
-        it.el.style.opacity = Math.max(0.38, Math.min(1, 29 / depth)).toFixed(2);
-      });
-      if (openedCount >= compliments.length) {
-        const hy = -5.5 * cosX, hz = -5.5 * sinX, hDepth = 36.0 + hz;
-        if (hDepth > 2) { const hSc = Math.max(0.65, Math.min(1.35, (fov / hDepth) / 19)); finalBtn.style.transform = `translate3d(${cx.toFixed(1)}px, ${(cy + hy * (fov / hDepth)).toFixed(1)}px, 0) translate(-50%, -50%) scale(${hSc.toFixed(2)})`; }
-      }
+      items.forEach(it => { const a = it.angle + t * it.speed, x = Math.cos(a) * it.radius, z = Math.sin(a) * it.radius, y = it.y + Math.sin(t * 1.5 + a) * 0.3; const x1 = x * cosY - z * sinY, z1 = z * cosY + x * sinY, y2 = y * cosX - z1 * sinX, z2 = z1 * cosX + y * sinX, depth = 36.0 + z2; if (depth <= 2) return; const sc = Math.max(0.45, Math.min(1.35, (fov / depth) / 19)); it.el.style.transform = 'translate3d(' + (cx + x1 * (fov / depth)).toFixed(1) + 'px,' + (cy + y2 * (fov / depth)).toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + sc.toFixed(2) + ')'; it.el.style.opacity = Math.max(0.38, Math.min(1, 29 / depth)).toFixed(2); });
+      if (openedCount >= 12) { const hy = -5.5 * cosX, hz = -5.5 * sinX, hDepth = 36.0 + hz; if (hDepth > 2) { const hSc = Math.max(0.65, Math.min(1.35, (fov / hDepth) / 19)); finalBtn.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + (cy + hy * (fov / hDepth)).toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + hSc.toFixed(2) + ')'; } }
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
