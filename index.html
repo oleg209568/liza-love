@@ -195,4 +195,10 @@
         const hy = -5.5 * cosX, hz = -5.5 * sinX, hDepth = 36.0 + hz;
         if (hDepth > 2) { const hSc = Math.max(0.65, Math.min(1.35, (fov / hDepth) / 19)); finalBtn.style.transform = `translate3d(${cx.toFixed(1)}px, ${(cy + hy * (fov / hDepth)).toFixed(1)}px, 0) translate(-50%, -50%) scale(${hSc.toFixed(2)})`; }
       }
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
 
