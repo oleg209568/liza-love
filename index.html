@@ -7,206 +7,85 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
+      width: 100%; height: 100%; overflow: hidden;
       background: #040108;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
+      touch-action: none; user-select: none; -webkit-user-select: none;
       color: #fff;
     }
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-    }
-
-    /* Слой летающих кликабельных комплиментов */
-    #labels-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      overflow: hidden;
-    }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+    #labels-layer { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
     .orbit-tag {
-      position: absolute;
-      left: 0;
-      top: 0;
-      white-space: nowrap;
-      font-weight: 700;
-      font-size: 15px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 42, 133, 0.16);
-      border: 1px solid rgba(255, 160, 210, 0.45);
-      color: #fff5fa;
-      text-shadow: 0 0 10px #ff2a85;
-      box-shadow: 0 0 14px rgba(255, 42, 133, 0.28);
-      pointer-events: auto;
-      cursor: pointer;
-      will-change: transform, opacity;
-      transition: background 0.2s, border-color 0.2s;
+      position: absolute; left: 0; top: 0; white-space: nowrap;
+      font-weight: 700; font-size: 14px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(255, 42, 133, 0.2);
+      border: 1px solid rgba(255, 160, 210, 0.5);
+      color: #fff5fa; text-shadow: 0 0 10px #ff2a85;
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.3);
+      pointer-events: auto; cursor: pointer; will-change: transform, opacity;
     }
-    .orbit-tag:active {
-      background: rgba(255, 42, 133, 0.45);
-      border-color: #fff;
-    }
-    .orbit-icon {
-      position: absolute;
-      left: 0;
-      top: 0;
-      font-size: 18px;
-      pointer-events: none;
-      will-change: transform, opacity;
-    }
-
-    /* Нижняя подсказка */
+    .orbit-icon { position: absolute; left: 0; top: 0; font-size: 18px; pointer-events: none; will-change: transform, opacity; }
     .ui-hint {
-      position: fixed;
-      bottom: 18px;
-      width: 100%;
-      text-align: center;
-      color: rgba(255, 200, 230, 0.65);
-      font-size: 12px;
-      letter-spacing: 0.5px;
-      z-index: 3;
-      pointer-events: none;
-      padding: 0 16px;
+      position: fixed; bottom: 18px; width: 100%; text-align: center;
+      color: rgba(255, 200, 230, 0.65); font-size: 12px; z-index: 3; pointer-events: none; padding: 0 14px;
     }
-
-    /* Стартовая заставка */
     .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      background: radial-gradient(circle at center, rgba(28, 8, 38, 0.92), rgba(4, 1, 8, 0.98));
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      transition: opacity 0.5s ease, visibility 0.5s ease;
+      position: fixed; inset: 0; z-index: 10;
+      background: radial-gradient(circle at center, rgba(32, 10, 44, 0.94), rgba(4, 1, 8, 0.98));
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-    .overlay.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .welcome-card {
-      max-width: 390px;
-      width: 100%;
-      background: linear-gradient(160deg, rgba(45, 14, 58, 0.9), rgba(18, 6, 26, 0.95));
-      border: 1px solid rgba(255, 115, 185, 0.4);
-      border-radius: 24px;
-      padding: 28px 22px;
-      text-align: center;
-      box-shadow: 0 0 40px rgba(255, 42, 133, 0.25);
+      max-width: 380px; width: 100%;
+      background: linear-gradient(160deg, rgba(48, 15, 62, 0.95), rgba(18, 6, 26, 0.98));
+      border: 1px solid rgba(255, 115, 185, 0.45);
+      border-radius: 24px; padding: 26px 20px; text-align: center;
+      box-shadow: 0 0 40px rgba(255, 42, 133, 0.28);
     }
-    .welcome-emoji {
-      font-size: 42px;
-      margin-bottom: 10px;
-      animation: pulse 1.6s infinite ease-in-out;
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
-    }
+    .welcome-emoji { font-size: 40px; margin-bottom: 10px; animation: pulse 1.6s infinite ease-in-out; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
     .welcome-title {
-      font-size: 23px;
-      font-weight: 800;
+      font-size: 22px; font-weight: 800; margin-bottom: 10px;
       background: linear-gradient(90deg, #fff, #ff8ac4, #ffd166);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .welcome-desc {
-      font-size: 14px;
-      line-height: 1.55;
-      color: rgba(255, 230, 244, 0.88);
-      margin-bottom: 18px;
-    }
+    .welcome-desc { font-size: 14px; line-height: 1.5; color: rgba(255, 230, 244, 0.9); margin-bottom: 16px; }
     .instructions {
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 16px;
-      padding: 12px 14px;
-      text-align: left;
-      font-size: 13px;
-      line-height: 1.6;
-      color: #ffd6eb;
-      margin-bottom: 22px;
+      background: rgba(255, 255, 255, 0.06); border-radius: 16px;
+      padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55;
+      color: #ffd6eb; margin-bottom: 20px;
     }
-    .instructions div { margin-bottom: 4px; }
+    .instructions div { margin-bottom: 5px; }
     .instructions div:last-child { margin-bottom: 0; }
     .btn-start {
-      width: 100%;
-      padding: 14px 20px;
-      border: none;
-      border-radius: 16px;
+      width: 100%; padding: 14px 20px; border: none; border-radius: 16px;
       background: linear-gradient(90deg, #ff2a85, #ff6bb5);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
+      color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
       box-shadow: 0 6px 22px rgba(255, 42, 133, 0.45);
-      transition: transform 0.15s;
     }
     .btn-start:active { transform: scale(0.97); }
-
-    /* Модальное окно при нажатии на комплимент */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      background: rgba(4, 1, 10, 0.78);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
+      position: fixed; inset: 0; z-index: 20;
+      background: rgba(4, 1, 10, 0.82);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease;
     }
-    .modal-backdrop.open {
-      opacity: 1;
-      visibility: visible;
-    }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
     .compliment-card {
-      max-width: 360px;
-      width: 100%;
-      border-radius: 24px;
-      padding: 26px 22px;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      box-shadow: 0 12px 45px rgba(0, 0, 0, 0.65);
-      transform: scale(0.9);
-      transition: transform 0.3s ease;
+      max-width: 350px; width: 100%; border-radius: 24px; padding: 24px 20px;
+      text-align: center; border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+      transform: scale(0.92); transition: transform 0.25s ease;
     }
-    .modal-backdrop.open .compliment-card {
-      transform: scale(1);
-    }
-    .c-icon { font-size: 46px; margin-bottom: 10px; }
-    .c-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; color: #fff; }
-    .c-text { font-size: 15px; line-height: 1.55; color: rgba(255, 255, 255, 0.94); margin-bottom: 20px; }
+    .modal-backdrop.open .compliment-card { transform: scale(1); }
+    .c-icon { font-size: 44px; margin-bottom: 10px; }
+    .c-title { font-size: 19px; font-weight: 800; margin-bottom: 10px; color: #fff; }
+    .c-text { font-size: 14.5px; line-height: 1.55; color: rgba(255, 255, 255, 0.95); margin-bottom: 18px; }
     .c-close {
-      padding: 11px 26px;
-      border: none;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
+      padding: 11px 24px; border: none; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.24); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
     }
-    .c-close:active { background: rgba(255, 255, 255, 0.35); }
   </style>
 </head>
 <body>
@@ -214,24 +93,20 @@
   <div id="labels-layer"></div>
   <div class="ui-hint">крути 1 пальцем • отдаляй 2 пальцами • жми на фразы ✨</div>
 
-  <!-- Стартовая новогодняя заставка -->
   <div class="overlay" id="welcomeOverlay">
     <div class="welcome-card">
       <div class="welcome-emoji">🎄💖</div>
       <div class="welcome-title">С Новым годом, любимая!</div>
-      <div class="welcome-desc">
-        Я собрал для тебя эту маленькую вселенную, чтобы в новом году ты всегда помнила, как сильно ты мне дорога.
-      </div>
+      <div class="welcome-desc">Я собрал для тебя эту маленькую вселенную, чтобы в новом году ты всегда помнила, как сильно ты мне дорога.</div>
       <div class="instructions">
         <div>👆 <b>Одним пальцем</b> — крути галактику в любую сторону</div>
         <div>🤏 <b>Двумя пальцами</b> — приближай и отдаляй звёзды</div>
         <div>💌 <b>Нажми на любую надпись</b> — внутри спрятана открытка для тебя</div>
       </div>
-      <button class="btn-start" id="startBtn">Открыть вселенную ✨</button>
+      <button class="btn-start" id="startBtn" onclick="document.getElementById('welcomeOverlay').classList.add('hidden')">Открыть вселенную ✨</button>
     </div>
   </div>
 
-  <!-- Карточка открытого комплимента -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="compliment-card" id="complimentCard">
       <div class="c-icon" id="cIcon">💖</div>
@@ -242,11 +117,8 @@
   </div>
 
   <script>
-    // Управление заставкой и карточками
     const welcomeOverlay = document.getElementById('welcomeOverlay');
-    document.getElementById('startBtn').addEventListener('click', () => {
-      welcomeOverlay.classList.add('hidden');
-    });
+    document.getElementById('startBtn').addEventListener('click', () => welcomeOverlay.classList.add('hidden'));
 
     const modalBackdrop = document.getElementById('modalBackdrop');
     const complimentCard = document.getElementById('complimentCard');
@@ -254,61 +126,40 @@
     const cTitle = document.getElementById('cTitle');
     const cText = document.getElementById('cText');
 
-    document.getElementById('cClose').addEventListener('click', () => {
-      modalBackdrop.classList.remove('open');
-    });
-    modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
-    });
+    document.getElementById('cClose').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+    modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('open'); });
 
-    // --- WEBGL ГАЛАКТИКА ---
     const canvas = document.getElementById('gl');
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
 
     let W = 0, H = 0;
     function resize() {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W;
-      canvas.height = H;
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W; canvas.height = H;
       gl.viewport(0, 0, W, H);
     }
     resize();
     window.addEventListener('resize', resize);
 
     const vs = `
-      attribute vec3 aPos;
-      attribute vec3 aColor;
-      attribute float aSize;
-      attribute float aType;
-      uniform float uTime;
-      uniform float uRotY;
-      uniform float uRotX;
-      uniform float uZoom;
-      uniform float uAspect;
+      attribute vec3 aPos; attribute vec3 aColor; attribute float aSize; attribute float aType;
+      uniform float uTime; uniform float uRotY; uniform float uRotX; uniform float uZoom; uniform float uAspect;
       varying vec3 vColor;
-
       void main() {
         vec3 p = aPos;
         if (aType < 0.5) {
-          float a = uTime * 0.24;
-          float c = cos(a), s = sin(a);
+          float a = uTime * 0.24; float c = cos(a), s = sin(a);
           p.xz = mat2(c, -s, s, c) * p.xz;
         } else {
           float beat = 1.0 + sin(uTime * 3.1) * 0.055;
-          float a = sin(uTime * 0.8) * 0.38;
-          float c = cos(a), s = sin(a);
+          float a = sin(uTime * 0.8) * 0.38; float c = cos(a), s = sin(a);
           p.xz = mat2(c, -s, s, c) * p.xz;
-          p *= beat;
-          p.y -= 4.8;
+          p *= beat; p.y -= 4.8;
         }
-
         float cy = cos(uRotY), sy = sin(uRotY);
         p.xz = mat2(cy, -sy, sy, cy) * p.xz;
-
         float cx = cos(uRotX), sx = sin(uRotX);
         p.yz = mat2(cx, -sx, sx, cx) * p.yz;
-
         float depth = 36.0 + p.z;
         float fov = 1.85 * uZoom;
         gl_Position = vec4((p.x * fov) / uAspect, -p.y * fov, 0.0, depth);
@@ -316,10 +167,8 @@
         vColor = aColor * clamp(34.0 / depth, 0.35, 1.2);
       }
     `;
-
     const fs = `
-      precision lowp float;
-      varying vec3 vColor;
+      precision lowp float; varying vec3 vColor;
       void main() {
         vec2 c = gl_PointCoord - 0.5;
         if (dot(c, c) > 0.25) discard;
@@ -328,6 +177,27 @@
     `;
 
     const prog = gl.createProgram();
-    const s1 = gl.createShader(gl.VERTEX_SHADER);
-    gl.shaderSource(s1, vs); gl.compileShader(s1);
-    const s2 = gl.createShader(gl.FRAGMENT_SHADER);
+    const s1 = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(s1, vs); gl.compileShader(s1);
+    const s2 = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(s2, fs); gl.compileShader(s2);
+    gl.attachShader(prog, s1); gl.attachShader(prog, s2); gl.linkProgram(prog); gl.useProgram(prog);
+
+    const galCount = 1750, heartCount = 750, total = galCount + heartCount;
+    const posArr = new Float32Array(total * 3), colArr = new Float32Array(total * 3);
+    const sizeArr = new Float32Array(total), typeArr = new Float32Array(total);
+
+    for (let i = 0; i < galCount; i++) {
+      const r = Math.pow(Math.random(), 1.25) * 26.0 + 1.2;
+      const branch = (i % 5) * ((Math.PI * 2) / 5);
+      const spin = r * 0.42, spread = r / 10;
+      posArr[i * 3] = Math.cos(branch + spin) * r + (Math.random() - 0.5) * 2.1 * spread;
+      posArr[i * 3 + 1] = (Math.random() - 0.5) * 1.1 + 3.2;
+      posArr[i * 3 + 2] = Math.sin(branch + spin) * r + (Math.random() - 0.5) * 2.1 * spread;
+      if (r < 6.0) { colArr[i * 3] = 1.0; colArr[i * 3 + 1] = 0.88; colArr[i * 3 + 2] = 0.72; }
+      else if (r < 12.5) { colArr[i * 3] = 1.0; colArr[i * 3 + 1] = 0.24; colArr[i * 3 + 2] = 0.65; }
+      else if (r < 19.5) { colArr[i * 3] = 0.68; colArr[i * 3 + 1] = 0.22; colArr[i * 3 + 2] = 0.95; }
+      else { colArr[i * 3] = 0.25; colArr[i * 3 + 1] = 0.78; colArr[i * 3 + 2] = 1.0; }
+      sizeArr[i] = 2.0 + Math.random() * 2.3; typeArr[i] = 0.0;
+    }
+
+    for (let j = 0; j < heartCount; j++) {
+      const i = galCount + j, t = Math.random() * Math.PI * 2, u = (Math.random() - 0.5) * 2;
