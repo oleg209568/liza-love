@@ -25,12 +25,8 @@
       position: fixed; bottom: 18px; width: 100%; text-align: center;
       color: rgba(255, 200, 230, 0.7); font-size: 12px; z-index: 3; pointer-events: none; padding: 0 14px;
     }
-
-    /* Заставка на чистом CSS — работает всегда на 100% */
     #start-toggle { display: none; }
-    #start-toggle:checked ~ .overlay {
-      opacity: 0; visibility: hidden; pointer-events: none;
-    }
+    #start-toggle:checked ~ .overlay { opacity: 0; visibility: hidden; pointer-events: none; }
     .overlay {
       position: fixed; inset: 0; z-index: 999;
       background: radial-gradient(circle at center, rgba(32, 10, 44, 0.96), rgba(4, 1, 8, 0.99));
@@ -62,8 +58,6 @@
       background: linear-gradient(90deg, #ff2a85, #ff6bb5); color: #fff;
       font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 22px rgba(255, 42, 133, 0.5);
     }
-    .btn-start:active { transform: scale(0.97); }
-
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 1000; background: rgba(4, 1, 10, 0.84);
       display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -87,8 +81,7 @@
 </head>
 <body>
   <input type="checkbox" id="start-toggle" />
-
-  <div class="overlay" id="welcomeOverlay">
+  <div class="overlay">
     <div class="welcome-card">
       <div class="welcome-emoji">🎄💖</div>
       <div class="welcome-title">С Новым годом, любимая!</div>
@@ -101,11 +94,9 @@
       <label for="start-toggle" class="btn-start">Открыть вселенную ✨</label>
     </div>
   </div>
-
   <canvas id="gl"></canvas>
   <div id="labels-layer"></div>
   <div class="ui-hint">крути 1 пальцем • отдаляй 2 пальцами • жми на фразы ✨</div>
-
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="compliment-card" id="complimentCard">
       <div class="c-icon" id="cIcon">💖</div>
@@ -114,7 +105,6 @@
       <button class="c-close" onclick="document.getElementById('modalBackdrop').classList.remove('open')">Вернуться к звёздам 🐾</button>
     </div>
   </div>
-
   <script>
     const modalBackdrop = document.getElementById('modalBackdrop');
     const complimentCard = document.getElementById('complimentCard');
@@ -194,3 +184,149 @@
       const i = galCount + j, t = Math.random() * Math.PI * 2, u = (Math.random() - 0.5) * 2;
       const shell = 0.86 + Math.random() * 0.16;
       const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      const hz = u * 4.5 * Math.sin(t);
+      posArr.set(Float32Array.of(hx * 0.35 * shell, hy * 0.35 * shell, hz * 0.35 * shell), i * 3);
+      if (j % 4 === 0) colArr.set(Float32Array.of(1.0, 0.92, 0.98), i * 3);
+      else colArr.set(Float32Array.of(1.0, 0.22, 0.66), i * 3);
+      sizeArr.set(Float32Array.of(2.3 + Math.random() * 2.0), i);
+      typeArr.set(Float32Array.of(1.0), i);
+    }
+    function bindBuf(data, name, size) {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, name);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    }
+    bindBuf(posArr, 'aPos', 3); bindBuf(colArr, 'aColor', 3); bindBuf(sizeArr, 'aSize', 1); bindBuf(typeArr, 'aType', 1);
+
+    const uTimeLoc = gl.getUniformLocation(prog, 'uTime');
+    const uRotYLoc = gl.getUniformLocation(prog, 'uRotY');
+    const uRotXLoc = gl.getUniformLocation(prog, 'uRotX');
+    const uZoomLoc = gl.getUniformLocation(prog, 'uZoom');
+    const uAspectLoc = gl.getUniformLocation(prog, 'uAspect');
+
+    const compliments = Array.of(
+      { label: 'МОЙ ГЛАВНЫЙ ЛУЧИК 🐾', icon: '☀️🐾', title: 'Ты — мой главный лучик', text: 'Даже в самый тяжёлый и хмурый день одно твоё сообщение или кружочек сразу поднимают мне настроение. Спасибо, что ты есть!', bg: 'linear-gradient(145deg, #5c164e, #9b2266)' },
+      { label: 'ОБОЖАЮ ТВОЮ УЛЫБКУ 💖', icon: '😊💖', title: 'Твоя улыбка — чистая магия', text: 'Когда ты смеёшься и улыбаешься, всё вокруг становится проще и теплее. Обещай в новом году улыбаться как можно чаще!', bg: 'linear-gradient(145deg, #4a154b, #b82973)' },
+      { label: 'МОЯ ВРЕДНАЯ ПРИНЦЕССА 👑', icon: '👑😈', title: 'Самая милая вредность', text: 'Даже когда ты включаешь строгую или вредную мадам, я всё равно знаю, какая ты добрая, заботливая и нежная внутри.', bg: 'linear-gradient(145deg, #3b185f, #7a288a)' },
+      { label: 'ТЫ ВНЕ КОНКУРЕНЦИИ ✨', icon: '💎✨', title: 'Никто с тобой не сравнится', text: 'В целой вселенной миллиарды звёзд, но мне нужна только одна — ты. Для меня ты всегда на первом месте и вне конкуренции.', bg: 'linear-gradient(145deg, #1b2845, #5b2a86)' },
+      { label: 'С НОВЫМ ГОДОМ, ЛИЗА 🎄', icon: '🎄🥂', title: 'Волшебного 2027 года!', text: 'Пусть в этом году сбудутся все твои мечты, учёба даётся легко, а рядом всегда буду я — чтобы обнять, поддержать и порадовать.', bg: 'linear-gradient(145deg, #143642, #6b1d5c)' },
+      { label: 'Я ❤️ ЛИЗУ', icon: '❤️‍🔥♾️', title: 'Просто о главном', text: 'Ты — лучшее, что случилось со мной перед этим Новым годом. Очень сильно тебя ценю и дорожу каждой нашей минутой.', bg: 'linear-gradient(145deg, #6b0f2b, #a81c51)' },
+      { label: 'ВСЕГДА РЯДОМ С ТОБОЙ 🛡️', icon: '🫂💫', title: 'Твоя опора и защита', text: 'Если вдруг станет грустно, страшно или навалится усталость — просто напиши или позвони. Я всегда на твоей стороне.', bg: 'linear-gradient(145deg, #231942, #5e548e)' },
+      { label: 'СЛАДКИЙ КУПОН 🍬', icon: '🍓🎁', title: 'Секретный новогодний купон!', text: 'Этот купон даёт тебе право на внезапные вкусняшки, долгие обнимашки и прогулку в любое время, когда ты сама захочешь!', bg: 'linear-gradient(145deg, #72195a, #c83e74)' }
+    );
+
+    const layer = document.getElementById('labels-layer');
+    const items = new Array();
+    let wasMoved = false;
+
+    compliments.forEach((item, idx) => {
+      const el = document.createElement('div');
+      el.className = 'orbit-tag';
+      el.textContent = item.label;
+      const openCard = e => {
+        e.stopPropagation();
+        cIcon.textContent = item.icon; cTitle.textContent = item.title;
+        cText.textContent = item.text; complimentCard.style.background = item.bg;
+        modalBackdrop.classList.add('open');
+      };
+      el.addEventListener('click', openCard);
+      el.addEventListener('touchend', e => { if (!wasMoved) openCard(e); });
+      layer.appendChild(el);
+      items.push({ el, radius: 9.5 + (idx % 3) * 4.2, angle: (idx / compliments.length) * Math.PI * 2, y: 2.3 - (idx % 3) * 1.15, speed: 0.26 + (idx % 2) * 0.1 });
+    });
+
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement('div');
+      el.className = 'orbit-icon'; el.textContent = i % 2 === 0 ? '💖' : '🐾';
+      layer.appendChild(el);
+      items.push({ el, radius: 6 + Math.random() * 16, angle: Math.random() * Math.PI * 2, y: (Math.random() - 0.5) * 8, speed: 0.3 + Math.random() * 0.3 });
+    }
+
+    let rotY = 0, rotX = 0.38, velY = 0, velX = 0;
+    let zoom = W < 600 ? 0.65 : 0.95;
+    let isDragging = false, lastX = 0, lastY = 0, lastPinch = 0;
+
+    window.addEventListener('mousedown', e => {
+      if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop')) return;
+      isDragging = true; wasMoved = false; velY = velX = 0; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('mouseup', () => isDragging = false);
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wasMoved = true;
+      velY = dx * 0.0065; velX = dy * 0.0055;
+      rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+
+    window.addEventListener('touchstart', e => {
+      if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop')) return;
+      const t0 = e.touches.item(0);
+      const t1 = e.touches.item(1);
+      if (e.touches.length === 1 && t0) {
+        isDragging = true; wasMoved = false; velY = velX = 0;
+        lastX = t0.clientX; lastY = t0.clientY;
+      } else if (e.touches.length === 2 && t0 && t1) {
+        isDragging = false;
+        lastPinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', () => { isDragging = false; lastPinch = 0; });
+    window.addEventListener('touchmove', e => {
+      if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop')) return;
+      const t0 = e.touches.item(0);
+      const t1 = e.touches.item(1);
+      if (e.touches.length === 1 && isDragging && t0) {
+        const dx = t0.clientX - lastX, dy = t0.clientY - lastY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) wasMoved = true;
+        velY = dx * 0.0085; velX = dy * 0.0065;
+        rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX));
+        lastX = t0.clientX; lastY = t0.clientY;
+      } else if (e.touches.length === 2 && t0 && t1) {
+        const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+        if (lastPinch > 0 && d > 0) zoom = Math.max(0.28, Math.min(2.1, zoom * (d / lastPinch)));
+        lastPinch = d;
+      }
+    }, { passive: true });
+    window.addEventListener('wheel', e => { zoom = Math.max(0.28, Math.min(2.1, zoom - e.deltaY * 0.0008)); }, { passive: true });
+
+    let prev = performance.now();
+    const start = prev;
+    function render(now) {
+      const dt = Math.min((now - prev) * 0.001, 0.05);
+      prev = now;
+      const t = (now - start) * 0.001;
+      if (!isDragging && !modalBackdrop.classList.contains('open')) {
+        rotY += 0.22 * dt + velY;
+        rotX = Math.max(-1.15, Math.min(1.15, rotX + velX));
+        velY *= 0.92; velX *= 0.92;
+      }
+      gl.clearColor(0.015, 0.004, 0.03, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uTimeLoc, t); gl.uniform1f(uRotYLoc, rotY); gl.uniform1f(uRotXLoc, rotX);
+      gl.uniform1f(uZoomLoc, zoom); gl.uniform1f(uAspectLoc, W / H);
+      gl.drawArrays(gl.POINTS, 0, total);
+
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const fov = H * 0.925 * zoom, cx = W * 0.5, cy = H * 0.5;
+      items.forEach(it => {
+        const a = it.angle + t * it.speed;
+        const x = Math.cos(a) * it.radius, z = Math.sin(a) * it.radius, y = it.y + Math.sin(t * 1.5 + a) * 0.3;
+        const x1 = x * cosY - z * sinY, z1 = z * cosY + x * sinY;
+        const y2 = y * cosX - z1 * sinX, z2 = z1 * cosX + y * sinX;
+        const depth = 36.0 + z2;
+        if (depth <= 2) return;
+        const sc = Math.max(0.45, Math.min(1.35, (fov / depth) / 19));
+        it.el.style.transform = `translate3d(${(cx + x1 * (fov / depth)).toFixed(1)}px, ${(cy + y2 * (fov / depth)).toFixed(1)}px, 0) translate(-50%, -50%) scale(${sc.toFixed(2)})`;
+        it.el.style.opacity = Math.max(0.38, Math.min(1, 29 / depth)).toFixed(2);
+      });
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
