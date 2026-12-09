@@ -165,12 +165,7 @@
       const r = Math.pow(Math.random(), 1.25) * 26.0 + 1.2;
       const branch = (i % 5) * ((Math.PI * 2) / 5);
       const spin = r * 0.42, spread = r / 10;
-      posArr.set(Float32Array.of(
-        Math.cos(branch + spin) * r + (Math.random() - 0.5) * 2.1 * spread,
-        (Math.random() - 0.5) * 1.1 + 3.2,
-        Math.sin(branch + spin) * r + (Math.random() - 0.5) * 2.1 * spread
-      ), i * 3);
-
+      posArr.set(Float32Array.of(Math.cos(branch + spin) * r + (Math.random() - 0.5) * 2.1 * spread, (Math.random() - 0.5) * 1.1 + 3.2, Math.sin(branch + spin) * r + (Math.random() - 0.5) * 2.1 * spread), i * 3);
       let cr = 0.25, cg = 0.78, cb = 1.0;
       if (r < 6.0) { cr = 1.0; cg = 0.88; cb = 0.72; }
       else if (r < 12.5) { cr = 1.0; cg = 0.24; cb = 0.65; }
@@ -181,30 +176,22 @@
     }
 
     for (let j = 0; j < heartCount; j++) {
-      const i = galCount + j, t = Math.random() * Math.PI * 2, u = (Math.random() - 0.5) * 2;
-      const shell = 0.86 + Math.random() * 0.16;
-      const hx = 16 * Math.pow(Math.sin(t), 3);
-      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-      const hz = u * 4.5 * Math.sin(t);
+      const i = galCount + j, t = Math.random() * Math.PI * 2, u = (Math.random() - 0.5) * 2, shell = 0.86 + Math.random() * 0.16;
+      const hx = 16 * Math.pow(Math.sin(t), 3), hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)), hz = u * 4.5 * Math.sin(t);
       posArr.set(Float32Array.of(hx * 0.35 * shell, hy * 0.35 * shell, hz * 0.35 * shell), i * 3);
       if (j % 4 === 0) colArr.set(Float32Array.of(1.0, 0.92, 0.98), i * 3);
       else colArr.set(Float32Array.of(1.0, 0.22, 0.66), i * 3);
       sizeArr.set(Float32Array.of(2.3 + Math.random() * 2.0), i);
       typeArr.set(Float32Array.of(1.0), i);
     }
+
     function bindBuf(data, name, size) {
-      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, name);
-      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
     }
     bindBuf(posArr, 'aPos', 3); bindBuf(colArr, 'aColor', 3); bindBuf(sizeArr, 'aSize', 1); bindBuf(typeArr, 'aType', 1);
 
-    const uTimeLoc = gl.getUniformLocation(prog, 'uTime');
-    const uRotYLoc = gl.getUniformLocation(prog, 'uRotY');
-    const uRotXLoc = gl.getUniformLocation(prog, 'uRotX');
-    const uZoomLoc = gl.getUniformLocation(prog, 'uZoom');
-    const uAspectLoc = gl.getUniformLocation(prog, 'uAspect');
+    const uTimeLoc = gl.getUniformLocation(prog, 'uTime'), uRotYLoc = gl.getUniformLocation(prog, 'uRotY'), uRotXLoc = gl.getUniformLocation(prog, 'uRotX'), uZoomLoc = gl.getUniformLocation(prog, 'uZoom'), uAspectLoc = gl.getUniformLocation(prog, 'uAspect');
 
     const compliments = Array.of(
       { label: 'МОЙ ГЛАВНЫЙ ЛУЧИК 🐾', icon: '☀️🐾', title: 'Ты — мой главный лучик', text: 'Даже в самый тяжёлый и хмурый день одно твоё сообщение или кружочек сразу поднимают мне настроение. Спасибо, что ты есть!', bg: 'linear-gradient(145deg, #5c164e, #9b2266)' },
@@ -223,14 +210,8 @@
 
     compliments.forEach((item, idx) => {
       const el = document.createElement('div');
-      el.className = 'orbit-tag';
-      el.textContent = item.label;
-      const openCard = e => {
-        e.stopPropagation();
-        cIcon.textContent = item.icon; cTitle.textContent = item.title;
-        cText.textContent = item.text; complimentCard.style.background = item.bg;
-        modalBackdrop.classList.add('open');
-      };
+      el.className = 'orbit-tag'; el.textContent = item.label;
+      const openCard = e => { e.stopPropagation(); cIcon.textContent = item.icon; cTitle.textContent = item.title; cText.textContent = item.text; complimentCard.style.background = item.bg; modalBackdrop.classList.add('open'); };
       el.addEventListener('click', openCard);
       el.addEventListener('touchend', e => { if (!wasMoved) openCard(e); });
       layer.appendChild(el);
@@ -244,81 +225,40 @@
       items.push({ el, radius: 6 + Math.random() * 16, angle: Math.random() * Math.PI * 2, y: (Math.random() - 0.5) * 8, speed: 0.3 + Math.random() * 0.3 });
     }
 
-    let rotY = 0, rotX = 0.38, velY = 0, velX = 0;
-    let zoom = W < 600 ? 0.65 : 0.95;
-    let isDragging = false, lastX = 0, lastY = 0, lastPinch = 0;
+    let rotY = 0, rotX = 0.38, velY = 0, velX = 0, zoom = W < 600 ? 0.65 : 0.95, isDragging = false, lastX = 0, lastY = 0, lastPinch = 0;
 
-    window.addEventListener('mousedown', e => {
-      if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop')) return;
-      isDragging = true; wasMoved = false; velY = velX = 0; lastX = e.clientX; lastY = e.clientY;
-    });
+    window.addEventListener('mousedown', e => { if (!e.target.closest('.overlay') && !e.target.closest('.modal-backdrop')) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = e.clientX; lastY = e.clientY; } });
     window.addEventListener('mouseup', () => isDragging = false);
-    window.addEventListener('mousemove', e => {
-      if (!isDragging) return;
-      const dx = e.clientX - lastX, dy = e.clientY - lastY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wasMoved = true;
-      velY = dx * 0.0065; velX = dy * 0.0055;
-      rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX));
-      lastX = e.clientX; lastY = e.clientY;
-    });
+    window.addEventListener('mousemove', e => { if (!isDragging) return; const dx = e.clientX - lastX, dy = e.clientY - lastY; if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wasMoved = true; velY = dx * 0.0065; velX = dy * 0.0055; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = e.clientX; lastY = e.clientY; });
 
     window.addEventListener('touchstart', e => {
       if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop')) return;
-      const t0 = e.touches.item(0);
-      const t1 = e.touches.item(1);
-      if (e.touches.length === 1 && t0) {
-        isDragging = true; wasMoved = false; velY = velX = 0;
-        lastX = t0.clientX; lastY = t0.clientY;
-      } else if (e.touches.length === 2 && t0 && t1) {
-        isDragging = false;
-        lastPinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-      }
+      const t0 = e.touches.item(0), t1 = e.touches.item(1);
+      if (e.touches.length === 1 && t0) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = t0.clientX; lastY = t0.clientY; }
+      else if (e.touches.length === 2 && t0 && t1) { isDragging = false; lastPinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); }
     }, { passive: true });
     window.addEventListener('touchend', () => { isDragging = false; lastPinch = 0; });
     window.addEventListener('touchmove', e => {
       if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop')) return;
-      const t0 = e.touches.item(0);
-      const t1 = e.touches.item(1);
-      if (e.touches.length === 1 && isDragging && t0) {
-        const dx = t0.clientX - lastX, dy = t0.clientY - lastY;
-        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) wasMoved = true;
-        velY = dx * 0.0085; velX = dy * 0.0065;
-        rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX));
-        lastX = t0.clientX; lastY = t0.clientY;
-      } else if (e.touches.length === 2 && t0 && t1) {
-        const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-        if (lastPinch > 0 && d > 0) zoom = Math.max(0.28, Math.min(2.1, zoom * (d / lastPinch)));
-        lastPinch = d;
-      }
+      const t0 = e.touches.item(0), t1 = e.touches.item(1);
+
+            if (e.touches.length === 1 && isDragging && t0) { const dx = t0.clientX - lastX, dy = t0.clientY - lastY; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) wasMoved = true; velY = dx * 0.0085; velX = dy * 0.0065; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = t0.clientX; lastY = t0.clientY; }
+      else if (e.touches.length === 2 && t0 && t1) { const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); if (lastPinch > 0 && d > 0) zoom = Math.max(0.28, Math.min(2.1, zoom * (d / lastPinch))); lastPinch = d; }
     }, { passive: true });
     window.addEventListener('wheel', e => { zoom = Math.max(0.28, Math.min(2.1, zoom - e.deltaY * 0.0008)); }, { passive: true });
 
-    let prev = performance.now();
-    const start = prev;
+    let prev = performance.now(); const start = prev;
     function render(now) {
-      const dt = Math.min((now - prev) * 0.001, 0.05);
-      prev = now;
-      const t = (now - start) * 0.001;
-      if (!isDragging && !modalBackdrop.classList.contains('open')) {
-        rotY += 0.22 * dt + velY;
-        rotX = Math.max(-1.15, Math.min(1.15, rotX + velX));
-        velY *= 0.92; velX *= 0.92;
-      }
-      gl.clearColor(0.015, 0.004, 0.03, 1.0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(uTimeLoc, t); gl.uniform1f(uRotYLoc, rotY); gl.uniform1f(uRotXLoc, rotX);
-      gl.uniform1f(uZoomLoc, zoom); gl.uniform1f(uAspectLoc, W / H);
+      const dt = Math.min((now - prev) * 0.001, 0.05); prev = now; const t = (now - start) * 0.001;
+      if (!isDragging && !modalBackdrop.classList.contains('open')) { rotY += 0.22 * dt + velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); velY *= 0.92; velX *= 0.92; }
+      gl.clearColor(0.015, 0.004, 0.03, 1.0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uTimeLoc, t); gl.uniform1f(uRotYLoc, rotY); gl.uniform1f(uRotXLoc, rotX); gl.uniform1f(uZoomLoc, zoom); gl.uniform1f(uAspectLoc, W / H);
       gl.drawArrays(gl.POINTS, 0, total);
 
-      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-      const fov = H * 0.925 * zoom, cx = W * 0.5, cy = H * 0.5;
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX), fov = H * 0.925 * zoom, cx = W * 0.5, cy = H * 0.5;
       items.forEach(it => {
-        const a = it.angle + t * it.speed;
-        const x = Math.cos(a) * it.radius, z = Math.sin(a) * it.radius, y = it.y + Math.sin(t * 1.5 + a) * 0.3;
-        const x1 = x * cosY - z * sinY, z1 = z * cosY + x * sinY;
-        const y2 = y * cosX - z1 * sinX, z2 = z1 * cosX + y * sinX;
-        const depth = 36.0 + z2;
+        const a = it.angle + t * it.speed, x = Math.cos(a) * it.radius, z = Math.sin(a) * it.radius, y = it.y + Math.sin(t * 1.5 + a) * 0.3;
+        const x1 = x * cosY - z * sinY, z1 = z * cosY + x * sinY, y2 = y * cosX - z1 * sinX, z2 = z1 * cosX + y * sinX, depth = 36.0 + z2;
         if (depth <= 2) return;
         const sc = Math.max(0.45, Math.min(1.35, (fov / depth) / 19));
         it.el.style.transform = `translate3d(${(cx + x1 * (fov / depth)).toFixed(1)}px, ${(cy + y2 * (fov / depth)).toFixed(1)}px, 0) translate(-50%, -50%) scale(${sc.toFixed(2)})`;
