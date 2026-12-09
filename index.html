@@ -26,7 +26,6 @@
     .welcome-desc { font-size: 14px; line-height: 1.5; color: #ffe6f4; margin-bottom: 16px; }
     .instructions { background: rgba(255,255,255,0.07); border-radius: 16px; padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55; color: #ffd6eb; margin-bottom: 20px; }
     .btn-start { display: block; width: 100%; padding: 14px 20px; border-radius: 16px; background: linear-gradient(90deg, #ff2a85, #ff6bb5); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-
     .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
     .modal-backdrop.open { opacity: 1; visibility: visible; }
     .compliment-card { max-width: 370px; width: 100%; border-radius: 24px; padding: 24px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.42); max-height: 86vh; overflow-y: auto; }
@@ -34,7 +33,7 @@
     .c-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; color: #fff; }
     .c-text { font-size: 14.5px; line-height: 1.6; color: #fff; margin-bottom: 18px; white-space: pre-line; }
     .c-close { padding: 11px 24px; border: none; border-radius: 14px; background: rgba(255,255,255,0.25); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
-       #grand-finale { position: fixed; inset: 0; z-index: 2000; background: radial-gradient(circle at center, rgba(45,6,34,0.82), rgba(3,0,8,0.92)); backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1s ease, visibility 1s ease; overflow: hidden; }
+    #grand-finale { position: fixed; inset: 0; z-index: 2000; background: radial-gradient(circle at center, rgba(45,6,34,0.82), rgba(3,0,8,0.92)); backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1s ease, visibility 1s ease; overflow: hidden; }
     #grand-finale.show { opacity: 1; visibility: visible; pointer-events: auto; }
     #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
     .finale-box { position: relative; z-index: 2; transform: scale(0.75); transition: transform 1s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
@@ -61,7 +60,7 @@
       <label for="start-toggle" class="btn-start">Открыть вселенную ✨</label>
     </div>
   </div>
-  <div class="top-counter" id="counterBox">Открыто открыток: 0 / 12 💖</div>
+  <div class="top-counter" id="counterBox">Открыто комплиментов: 0 / 12 💖</div>
   <canvas id="gl"></canvas>
   <div id="labels-layer"><div id="final-btn">👑 ГЛАВНЫЙ СЕКРЕТ ДЛЯ ЛИЗЫ 👑</div></div>
   <div class="ui-hint">крути 1 пальцем • отдаляй 2 пальцами • открой все 12 фраз ✨</div>
@@ -73,20 +72,17 @@
       <button class="c-close" id="closeModalBtn">Вернуться к звёздам 💖</button>
     </div>
   </div>
-    <div id="grand-finale">
+  <div id="grand-finale">
     <canvas id="fx-canvas"></canvas>
     <div class="finale-box">
       <div class="finale-hearts">💖👑💖</div>
       <div class="finale-big-text">Я ТЕБЯ ЛЮБЛЮ,<br>ЛЮБИМАЯ!</div>
       <div class="finale-sub">Ты — вся моя вселенная. С Новым 2027 годом, моя Лиза 🎄✨</div>
-      <button class="c-close" onclick="document.getElementById('grand-finale').classList.remove('show')">Любоваться нашей вселенной 🌌</button>
+      <button class="c-close" onclick="document.getElementById('grand-finale').classList.remove('show')">Любоваться своей вселенной 🌌</button>
     </div>
   </div>
-
   <script>
-
-
-        const modalBackdrop = document.getElementById('modalBackdrop'), complimentCard = document.getElementById('complimentCard');
+    const modalBackdrop = document.getElementById('modalBackdrop'), complimentCard = document.getElementById('complimentCard');
     const cIcon = document.getElementById('cIcon'), cTitle = document.getElementById('cTitle'), cText = document.getElementById('cText');
     const counterBox = document.getElementById('counterBox'), finalBtn = document.getElementById('final-btn');
     const grandFinale = document.getElementById('grand-finale'), closeModalBtn = document.getElementById('closeModalBtn');
@@ -134,9 +130,7 @@
     function bindBuf(data, name, size) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); const loc = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); }
     bindBuf(posArr, 'aPos', 3); bindBuf(colArr, 'aColor', 3); bindBuf(sizeArr, 'aSize', 1); bindBuf(typeArr, 'aType', 1);
     const uTimeLoc = gl.getUniformLocation(prog, 'uTime'), uRotYLoc = gl.getUniformLocation(prog, 'uRotY'), uRotXLoc = gl.getUniformLocation(prog, 'uRotX'), uZoomLoc = gl.getUniformLocation(prog, 'uZoom'), uAspectLoc = gl.getUniformLocation(prog, 'uAspect');
-
-
-        const layer = document.getElementById('labels-layer'), items = new Array();
+    const layer = document.getElementById('labels-layer'), items = new Array();
     let wasMoved = false, openedCount = 0;
     function addTag(i, label, icon, title, text, bg) {
       const el = document.createElement('div'); el.className = 'orbit-tag'; el.textContent = label;
@@ -187,7 +181,7 @@
       requestAnimationFrame(render);
     }
     requestAnimationFrame(render);
-        const fx = document.getElementById('fx-canvas'), fctx = fx.getContext('2d');
+    const fx = document.getElementById('fx-canvas'), fctx = fx.getContext('2d');
     let sparks = new Array();
     function boom(x, y) {
       const cols = '#ff2a85,#ffd166,#ff8ac4,#72efdd,#ffffff';
