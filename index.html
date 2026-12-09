@@ -26,7 +26,8 @@
     .welcome-desc { font-size: 14px; line-height: 1.5; color: #ffe6f4; margin-bottom: 16px; }
     .instructions { background: rgba(255,255,255,0.07); border-radius: 16px; padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55; color: #ffd6eb; margin-bottom: 20px; }
     .btn-start { display: block; width: 100%; padding: 14px 20px; border-radius: 16px; background: linear-gradient(90deg, #ff2a85, #ff6bb5); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+
+        .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
     .modal-backdrop.open { opacity: 1; visibility: visible; }
     .compliment-card { max-width: 370px; width: 100%; border-radius: 24px; padding: 24px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.42); max-height: 86vh; overflow-y: auto; }
     .c-icon { font-size: 44px; margin-bottom: 10px; }
@@ -74,7 +75,8 @@
     <button class="c-close" onclick="document.getElementById('grand-finale').classList.remove('show')">Любоваться нашей вселенной 🌌</button>
   </div>
   <script>
-    const modalBackdrop = document.getElementById('modalBackdrop'), complimentCard = document.getElementById('complimentCard');
+
+        const modalBackdrop = document.getElementById('modalBackdrop'), complimentCard = document.getElementById('complimentCard');
     const cIcon = document.getElementById('cIcon'), cTitle = document.getElementById('cTitle'), cText = document.getElementById('cText');
     const counterBox = document.getElementById('counterBox'), finalBtn = document.getElementById('final-btn');
     const grandFinale = document.getElementById('grand-finale'), closeModalBtn = document.getElementById('closeModalBtn');
@@ -98,11 +100,8 @@
     let idx = 0;
     function addPt(x, y, z, r, g, b, sz, tp) {
       const p = idx * 3;
-      posArr.set(Float32Array.of(x, y, z), p);
-      colArr.set(Float32Array.of(r, g, b), p);
-      sizeArr.set(Float32Array.of(sz), idx);
-      typeArr.set(Float32Array.of(tp), idx);
-      idx++;
+      posArr.set(Float32Array.of(x, y, z), p); colArr.set(Float32Array.of(r, g, b), p);
+      sizeArr.set(Float32Array.of(sz), idx); typeArr.set(Float32Array.of(tp), idx); idx++;
     }
     for (let i = 0; i < galCount; i++) {
       const r = Math.pow(Math.random(), 1.22) * 26.5 + 1.2, branch = (i % 5) * 1.2566, spin = r * 0.42, sp = r / 9.5;
@@ -126,7 +125,7 @@
     bindBuf(posArr, 'aPos', 3); bindBuf(colArr, 'aColor', 3); bindBuf(sizeArr, 'aSize', 1); bindBuf(typeArr, 'aType', 1);
     const uTimeLoc = gl.getUniformLocation(prog, 'uTime'), uRotYLoc = gl.getUniformLocation(prog, 'uRotY'), uRotXLoc = gl.getUniformLocation(prog, 'uRotX'), uZoomLoc = gl.getUniformLocation(prog, 'uZoom'), uAspectLoc = gl.getUniformLocation(prog, 'uAspect');
 
-    const layer = document.getElementById('labels-layer'), items = new Array();
+        const layer = document.getElementById('labels-layer'), items = new Array();
     let wasMoved = false, openedCount = 0;
     function addTag(i, label, icon, title, text, bg) {
       const el = document.createElement('div'); el.className = 'orbit-tag'; el.textContent = label;
@@ -152,4 +151,32 @@
     addTag(9, 'МОЙ ГЛАВНЫЙ СТИМУЛ 🚀', '🔥🚀', 'Ты делаешь меня лучше', 'Рядом с тобой хочется двигаться вперёд, решать любые проблемы и становиться сильнее каждый день.', 'linear-gradient(145deg, #581c87, #be185d)');
     addTag(10, 'НАШИ ОБНИМАШКИ 🤍', '🤍✨', 'Самое уютное место на Земле', 'Когда обнимаю тебя — время будто останавливается, и все проблемы сразу уходят на второй план.', 'linear-gradient(145deg, #831843, #db2777)');
     addTag(11, 'МОЯ МАЛЕНЬКАЯ ДЕВОЧКА 🌸', '🌸💕', 'Будь самой счастливой', 'Я сделаю всё, чтобы в 2027 году твои глаза светились только от счастья и радости, моя хорошая.', 'linear-gradient(145deg, #4c1d95, #ec4899)');
+    const openFinal = e => { e.stopPropagation(); isFinalStep = true; cIcon.textContent = '👑💖🎄'; cTitle.textContent = 'С Новым 2027 годом, моя Лиза!'; cText.textContent = 'Ты открыла все 12 звёздочек, но самое главное я оставил напоследок.\n\nСпасибо тебе за каждую улыбку, за твоё тепло, за то, что терпишь мой характер и делаешь меня по-настоящему счастливым. Ты — самый дорогой и близкий мне человек.\n\nЯ хочу, чтобы в новом году мы прошли через всё вместе, держась за руки. Я всегда буду рядом — беречь тебя, радовать и обнимать. С Новым годом, мой главный лучик! ❤️'; complimentCard.style.background = 'linear-gradient(145deg, #7f1d1d, #be185d, #6d28d9)'; closeModalBtn.textContent = 'Нажми сюда... ✨'; modalBackdrop.classList.add('open'); };
+    finalBtn.onclick = openFinal; finalBtn.ontouchend = e => { if (!wasMoved) openFinal(e); };
+    const hearts = '💖❤️💕💗💓💘';
+    for (let i = 0; i < 34; i++) { const el = document.createElement('div'); el.className = 'orbit-icon'; el.textContent = hearts.slice((i % 6) * 2, (i % 6) * 2 + 2); layer.appendChild(el); items.push({ el, radius: 5.5 + Math.random() * 19, angle: Math.random() * 6.283, y: (Math.random() - 0.5) * 10, speed: 0.28 + Math.random() * 0.35 }); }
+    let rotY = 0, rotX = -0.68, velY = 0, velX = 0, zoom = W < 600 ? 0.65 : 0.95, isDragging = false, lastX = 0, lastY = 0, lastPinch = 0;
+    window.onmousedown = e => { if (!e.target.closest('.overlay') && !e.target.closest('.modal-backdrop') && !e.target.closest('#grand-finale')) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = e.clientX; lastY = e.clientY; } };
+    window.onmouseup = () => isDragging = false;
+    window.onmousemove = e => { if (!isDragging) return; const dx = e.clientX - lastX, dy = e.clientY - lastY; if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wasMoved = true; velY = dx * 0.0065; velX = dy * 0.0055; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = e.clientX; lastY = e.clientY; };
+    window.ontouchstart = e => { if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop') || e.target.closest('#grand-finale')) return; const t0 = e.touches.item(0), t1 = e.touches.item(1); if (e.touches.length === 1 && t0) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = t0.clientX; lastY = t0.clientY; } else if (e.touches.length === 2 && t0 && t1) { isDragging = false; lastPinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); } };
+    window.ontouchend = () => { isDragging = false; lastPinch = 0; };
+    window.ontouchmove = e => { if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop') || e.target.closest('#grand-finale')) return; const t0 = e.touches.item(0), t1 = e.touches.item(1); if (e.touches.length === 1 && isDragging && t0) { const dx = t0.clientX - lastX, dy = t0.clientY - lastY; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) wasMoved = true; velY = dx * 0.0085; velX = dy * 0.0065; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = t0.clientX; lastY = t0.clientY; } else if (e.touches.length === 2 && t0 && t1) { const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); if (lastPinch > 0 && d > 0) zoom = Math.max(0.28, Math.min(2.1, zoom * (d / lastPinch))); lastPinch = d; } };
+    window.onwheel = e => { zoom = Math.max(0.28, Math.min(2.1, zoom - e.deltaY * 0.0008)); };
+    let prev = performance.now(); const start = prev;
+    function render(now) {
+      const dt = Math.min((now - prev) * 0.001, 0.05); prev = now; const t = (now - start) * 0.001;
+      if (!isDragging && !modalBackdrop.classList.contains('open')) { rotY += 0.22 * dt + velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); velY *= 0.92; velX *= 0.92; }
+      gl.clearColor(0.012, 0.002, 0.03, 1.0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uTimeLoc, t); gl.uniform1f(uRotYLoc, rotY); gl.uniform1f(uRotXLoc, rotX); gl.uniform1f(uZoomLoc, zoom); gl.uniform1f(uAspectLoc, W / H);
+      gl.drawArrays(gl.POINTS, 0, total);
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX), fov = H * 0.925 * zoom, cx = W * 0.5, cy = H * 0.5;
+      items.forEach(it => { const a = it.angle + t * it.speed, x = Math.cos(a) * it.radius, z = Math.sin(a) * it.radius, y = it.y + Math.sin(t * 1.5 + a) * 0.3; const x1 = x * cosY - z * sinY, z1 = z * cosY + x * sinY, y2 = y * cosX - z1 * sinX, z2 = z1 * cosX + y * sinX, depth = 36.0 + z2; if (depth <= 2) return; const sc = Math.max(0.45, Math.min(1.35, (fov / depth) / 19)); it.el.style.transform = 'translate3d(' + (cx + x1 * (fov / depth)).toFixed(1) + 'px,' + (cy + y2 * (fov / depth)).toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + sc.toFixed(2) + ')'; it.el.style.opacity = Math.max(0.38, Math.min(1, 29 / depth)).toFixed(2); });
+      if (openedCount >= 12) { const hy = -5.5 * cosX, hz = -5.5 * sinX, hDepth = 36.0 + hz; if (hDepth > 2) { const hSc = Math.max(0.65, Math.min(1.35, (fov / hDepth) / 19)); finalBtn.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + (cy + hy * (fov / hDepth)).toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + hSc.toFixed(2) + ')'; } }
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
 
