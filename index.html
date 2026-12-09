@@ -378,4 +378,27 @@
       typeArr.set(Float32Array.of(2.0), i);
     }
 
-    
+          const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX), fov = H * 0.925 * zoom, cx = W * 0.5, cy = H * 0.5;
+      items.forEach(it => {
+        const a = it.angle + t * it.speed, x = Math.cos(a) * it.radius, z = Math.sin(a) * it.radius, y = it.y + Math.sin(t * 1.5 + a) * 0.3;
+        const x1 = x * cosY - z * sinY, z1 = z * cosY + x * sinY, y2 = y * cosX - z1 * sinX, z2 = z1 * cosX + y * sinX, depth = 36.0 + z2;
+        if (depth <= 2) return;
+        const sc = Math.max(0.45, Math.min(1.35, (fov / depth) / 19));
+        it.el.style.transform = `translate3d(${(cx + x1 * (fov / depth)).toFixed(1)}px, ${(cy + y2 * (fov / depth)).toFixed(1)}px, 0) translate(-50%, -50%) scale(${sc.toFixed(2)})`;
+        it.el.style.opacity = Math.max(0.38, Math.min(1, 29 / depth)).toFixed(2);
+      });
+
+      if (openedCount >= compliments.length) {
+        const hy = -5.5 * cosX, hz = -5.5 * sinX, hDepth = 36.0 + hz;
+        if (hDepth > 2) {
+          const hSc = Math.max(0.65, Math.min(1.35, (fov / hDepth) / 19));
+          finalBtn.style.transform = `translate3d(${cx.toFixed(1)}px, ${(cy + hy * (fov / hDepth)).toFixed(1)}px, 0) translate(-50%, -50%) scale(${hSc.toFixed(2)})`;
+        }
+      }
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
+
