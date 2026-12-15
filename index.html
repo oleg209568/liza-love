@@ -1,520 +1,220 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>С Новым годом, любимая 🎄💖</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>С Новым годом, любимая 🎄💖</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #030008; font-family: system-ui, sans-serif; touch-action: none; user-select: none; color: #fff; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+    #labels-layer { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.6s; }
+    #start-toggle:checked ~ #labels-layer { opacity: 1; }
+    .orbit-tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 700; font-size: 13.5px; padding: 6px 13px; border-radius: 999px; background: rgba(255,42,133,0.28); border: 1px solid rgba(255,160,210,0.7); color: #fff5fa; text-shadow: 0 0 10px #ff2a85; pointer-events: auto; cursor: pointer; will-change: transform, opacity; }
+    .orbit-tag.read { background: rgba(46,204,113,0.22); border-color: rgba(140,255,195,0.7); text-shadow: 0 0 8px #2ecc71; }
+    .orbit-icon { position: absolute; left: 0; top: 0; font-size: 17px; pointer-events: none; will-change: transform, opacity; }
+    #final-btn { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 800; font-size: 15px; padding: 10px 18px; border-radius: 999px; background: linear-gradient(90deg, #ff2a85, #ffb703, #ff2a85); border: 2px solid #fff; color: #fff; box-shadow: 0 0 30px rgba(255,183,3,0.9); pointer-events: auto; cursor: pointer; display: none; z-index: 5; }
+    .top-counter { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(255,42,133,0.25); border: 1px solid rgba(255,165,215,0.5); padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #ffe3f1; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+    #start-toggle:checked ~ .top-counter { opacity: 1; }
+    .ui-hint { position: fixed; bottom: 16px; width: 100%; text-align: center; color: rgba(255,200,230,0.75); font-size: 12px; z-index: 3; pointer-events: none; }
+    #start-toggle { display: none; }
+    #start-toggle:checked ~ .overlay { opacity: 0; visibility: hidden; pointer-events: none; }
+    .overlay { position: fixed; inset: 0; z-index: 999; background: radial-gradient(circle at center, #1d072b 0%, #030008 100%); display: flex; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.4s, visibility 0.4s; }
+    .welcome-card { max-width: 380px; width: 100%; background: linear-gradient(160deg, rgba(48,15,62,0.98), rgba(18,6,26,0.99)); border: 1px solid rgba(255,115,185,0.55); border-radius: 24px; padding: 26px 20px; text-align: center; }
+    .welcome-emoji { font-size: 40px; margin-bottom: 10px; }
+    .welcome-title { font-size: 22px; font-weight: 800; margin-bottom: 10px; color: #ff99cc; }
+    .welcome-desc { font-size: 14px; line-height: 1.5; color: #ffe6f4; margin-bottom: 16px; }
+    .instructions { background: rgba(255,255,255,0.07); border-radius: 16px; padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55; color: #ffd6eb; margin-bottom: 20px; }
+    .btn-start { display: block; width: 100%; padding: 14px 20px; border-radius: 16px; background: linear-gradient(90deg, #ff2a85, #ff6bb5); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
 
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#030008;font-family:system-ui,sans-serif;color:white;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{display:block}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1}
-#labels-layer{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s}
-#start-toggle:checked~#labels-layer{opacity:1}
-#start-toggle{display:none}
-.orbit-tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px;background:rgba(255,42,133,.35);border:1px solid rgba(255,160,210,.8);color:#fff5fa;text-shadow:0 0 10px #ff2a85;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.orbit-tag.read{background:rgba(46,204,113,.3);border-color:#8cffc3;text-shadow:0 0 8px #2ecc71}
-.orbit-icon{position:absolute;left:0;top:0;font-size:17px;pointer-events:none}
-#final-btn{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:14px;padding:10px 15px;border-radius:999px;background:linear-gradient(90deg,#ff2a85,#ffb703,#ff2a85);border:2px solid white;color:white;box-shadow:0 0 30px #ffb703;pointer-events:auto;cursor:pointer;display:none;z-index:5;touch-action:manipulation}
-.top-counter{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(255,42,133,.25);border:1px solid rgba(255,165,215,.5);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#ffe3f1;z-index:10;pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
-#start-toggle:checked~.top-counter{opacity:1}
-.ui-hint{position:fixed;bottom:13px;width:100%;text-align:center;color:rgba(255,200,230,.75);font-size:11px;z-index:3;pointer-events:none}
-#controls{position:fixed;top:58px;right:12px;z-index:20;display:flex;flex-direction:column;gap:7px;opacity:0;pointer-events:none;transition:opacity .5s}
-#start-toggle:checked~#controls{opacity:1;pointer-events:auto}
-.control-btn{border:1px solid rgba(255,160,210,.5);background:rgba(30,8,42,.78);color:#ffe3f1;padding:8px 11px;border-radius:13px;font-size:11px;font-weight:700;backdrop-filter:blur(8px);cursor:pointer;touch-action:manipulation}
-.control-btn.active{background:rgba(180,35,120,.65);border-color:#ff8bc5}
-#secret-heart{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;font-size:25px;border:0;background:transparent;filter:drop-shadow(0 0 14px #ff2a85);opacity:.28;cursor:pointer;pointer-events:auto;touch-action:manipulation;transition:opacity .3s,transform .3s}
-#secret-heart:active{transform:translate(-50%,-50%) scale(1.3)}
-#secret-heart.unlocked{opacity:1;animation:heartGlow 1.2s infinite}
-@keyframes heartGlow{50%{filter:drop-shadow(0 0 28px #ff2a85);transform:translate(-50%,-50%) scale(1.15)}}
-#constellation{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
-#comets{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.comet{position:absolute;width:110px;height:2px;background:linear-gradient(90deg,transparent,#fff,#ff8ac4,transparent);filter:drop-shadow(0 0 7px #ff75c5);transform:rotate(-32deg);animation:cometFly 1.8s linear forwards}
-@keyframes cometFly{0%{opacity:0;translate:0 0}10%{opacity:1}100%{opacity:0;translate:70vw 45vh}}
-#start-toggle:checked~.overlay{opacity:0;visibility:hidden;pointer-events:none}
-.overlay{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at center,#1d072b,#030008);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .4s,visibility .4s}
-.welcome-card{max-width:380px;width:100%;background:linear-gradient(160deg,rgba(48,15,62,.98),rgba(18,6,26,.99));border:1px solid rgba(255,115,185,.55);border-radius:24px;padding:26px 20px;text-align:center}
-.welcome-emoji{font-size:40px;margin-bottom:10px}
-.welcome-title{font-size:22px;font-weight:800;margin-bottom:10px;color:#ff99cc}
-.welcome-desc{font-size:14px;line-height:1.5;color:#ffe6f4;margin-bottom:16px}
-.instructions{background:rgba(255,255,255,.07);border-radius:16px;padding:12px 14px;text-align:left;font-size:13px;line-height:1.65;color:#ffd6eb;margin-bottom:20px}
-.btn-start{display:block;width:100%;padding:14px 20px;border-radius:16px;background:linear-gradient(90deg,#ff2a85,#ff6bb5);color:white;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation}
-.modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(4,1,10,.86);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-.modal-backdrop.open{opacity:1;visibility:visible}
-.compliment-card{max-width:370px;width:100%;border-radius:24px;padding:24px 20px;text-align:center;border:1px solid rgba(255,255,255,.42);max-height:86vh;overflow-y:auto;overscroll-behavior:contain}
-.c-icon{font-size:44px;margin-bottom:10px}
-.c-title{font-size:20px;font-weight:800;margin-bottom:10px}
-.c-text{font-size:14.5px;line-height:1.6;margin-bottom:18px;white-space:pre-line}
-.c-close{padding:11px 24px;border:0;border-radius:14px;background:rgba(255,255,255,.25);color:white;font-weight:700;font-size:14px;cursor:pointer;touch-action:manipulation}
-#grand-finale{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at center,rgba(45,6,34,.88),rgba(3,0,8,.97));backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 1s,visibility 1s;overflow:hidden}
-#grand-finale.show{opacity:1;visibility:visible;pointer-events:auto}
-#fx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.finale-box{position:relative;z-index:2;transform:scale(.75);transition:transform 1s;max-width:600px}
-#grand-finale.show .finale-box{transform:scale(1)}
-.finale-hearts{font-size:54px;margin-bottom:16px;animation:beatHeart 1.2s infinite}
-@keyframes beatHeart{50%{transform:scale(1.18)}}
-.finale-big-text{font-size:clamp(34px,8.5vw,68px);font-weight:900;line-height:1.15;letter-spacing:2px;background:linear-gradient(90deg,#fff,#ff6bb5,#ffd166,#ff6bb5,#fff);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 28px #ff2a85);animation:shine 2.8s linear infinite;margin-bottom:18px}
-@keyframes shine{to{background-position:200% center}}
-.finale-sub{font-size:17px;font-weight:600;color:#ffe6f4;margin-bottom:28px;line-height:1.6}
-@media(max-width:600px){.orbit-tag{font-size:11px;padding:6px 9px}.top-counter{font-size:11px}.ui-hint{font-size:10px}.control-btn{font-size:10px;padding:7px 9px}}
-</style>
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(4,1,10,0.86); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+    .compliment-card { max-width: 370px; width: 100%; border-radius: 24px; padding: 24px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.42); max-height: 86vh; overflow-y: auto; }
+    .c-icon { font-size: 44px; margin-bottom: 10px; }
+    .c-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; color: #fff; }
+    .c-text { font-size: 14.5px; line-height: 1.6; color: #fff; margin-bottom: 18px; white-space: pre-line; }
+    .c-close { padding: 11px 24px; border: none; border-radius: 14px; background: rgba(255,255,255,0.25); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+       #grand-finale { position: fixed; inset: 0; z-index: 2000; background: radial-gradient(circle at center, rgba(45,6,34,0.82), rgba(3,0,8,0.92)); backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1s ease, visibility 1s ease; overflow: hidden; }
+    #grand-finale.show { opacity: 1; visibility: visible; pointer-events: auto; }
+    #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .finale-box { position: relative; z-index: 2; transform: scale(0.75); transition: transform 1s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+    #grand-finale.show .finale-box { transform: scale(1); }
+    .finale-hearts { font-size: 54px; margin-bottom: 16px; animation: beatHeart 1.2s infinite ease-in-out; }
+    @keyframes beatHeart { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+    .finale-big-text { font-size: clamp(34px, 8.5vw, 68px); font-weight: 900; line-height: 1.15; letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(90deg, #fff, #ff6bb5, #ffd166, #ff6bb5, #fff); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 28px rgba(255,42,133,0.95)); animation: shine 2.8s linear infinite; margin-bottom: 18px; }
+    @keyframes shine { to { background-position: 200% center; } }
+    .finale-sub { font-size: 17px; font-weight: 600; color: #ffe6f4; text-shadow: 0 0 12px #ff2a85; margin-bottom: 28px; }
+  </style>
 </head>
-
 <body>
-<input type="checkbox" id="start-toggle">
-
-<div class="overlay">
- <div class="welcome-card">
-  <div class="welcome-emoji">🎄💖</div>
-  <div class="welcome-title">С Новым годом, любимая!</div>
-  <div class="welcome-desc">Я собрал для тебя эту вселенную, чтобы в новом году ты всегда помнила, как сильно ты мне дорога.</div>
-  <div class="instructions">
-   <div>👆 <b>Одним пальцем</b> — крути галактику</div>
-   <div>🤏 <b>Двумя пальцами</b> — приближай и отдаляй</div>
-   <div>💌 <b>Открой 12 комплиментов</b> — собери созвездие</div>
-   <div>💗 Найди секрет внутри галактики</div>
-   <div>🎵 Звук можно включить справа</div>
+  <input type="checkbox" id="start-toggle" />
+  <div class="overlay">
+    <div class="welcome-card">
+      <div class="welcome-emoji">🎄💖</div>
+      <div class="welcome-title">С Новым годом, любимая!</div>
+      <div class="welcome-desc">Я собрал для тебя эту вселенную, чтобы в новом году ты всегда помнила, как сильно ты мне дорога.</div>
+      <div class="instructions">
+        <div>👆 <b>Одним пальцем</b> — крути галактику</div>
+        <div>🤏 <b>Двумя пальцами</b> — отдаляй и приближай</div>
+        <div>💌 <b>Открой все 12 комплиментов</b> — в сердце появится главный секрет!</div>
+      </div>
+      <label for="start-toggle" class="btn-start">Открыть вселенную ✨</label>
+    </div>
   </div>
-  <label for="start-toggle" class="btn-start">Открыть вселенную ✨</label>
- </div>
-</div>
+  <div class="top-counter" id="counterBox">Открыто открыток: 0 / 12 💖</div>
+  <canvas id="gl"></canvas>
+  <div id="labels-layer"><div id="final-btn">👑 ГЛАВНЫЙ СЕКРЕТ ДЛЯ ЛИЗЫ 👑</div></div>
+  <div class="ui-hint">крути 1 пальцем • отдаляй 2 пальцами • открой все 12 фраз ✨</div>
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="compliment-card" id="complimentCard">
+      <div class="c-icon" id="cIcon">💖</div>
+      <div class="c-title" id="cTitle">Заголовок</div>
+      <div class="c-text" id="cText">Текст</div>
+      <button class="c-close" id="closeModalBtn">Вернуться к звёздам 💖</button>
+    </div>
+  </div>
+    <div id="grand-finale">
+    <canvas id="fx-canvas"></canvas>
+    <div class="finale-box">
+      <div class="finale-hearts">💖👑💖</div>
+      <div class="finale-big-text">Я ТЕБЯ ЛЮБЛЮ,<br>ЛЮБИМАЯ!</div>
+      <div class="finale-sub">Ты — вся моя вселенная. С Новым 2027 годом, моя Лиза 🎄✨</div>
+      <button class="c-close" onclick="document.getElementById('grand-finale').classList.remove('show')">Любоваться нашей вселенной 🌌</button>
+    </div>
+  </div>
 
-<div class="top-counter" id="counterBox">Открыто комплиментов: 0 / 12 💖</div>
-<canvas id="gl"></canvas>
-<div id="comets"></div>
-<canvas id="constellation"></canvas>
-<div id="labels-layer"><div id="final-btn">👑 ГЛАВНЫЙ СЕКРЕТ ДЛЯ ЛИЗЫ 👑</div></div>
+  <script>
 
-<div id="controls">
- <button class="control-btn" id="soundBtn">🔇 Звук: ВЫКЛ</button>
- <button class="control-btn" id="ambienceBtn">✨ Атмосфера: ВЫКЛ</button>
-</div>
-<button id="secret-heart" aria-label="Секретное сердце">💗</button>
-<div class="ui-hint">крути 1 пальцем • отдаляй 2 пальцами • открывай звёзды ✨</div>
 
-<div class="modal-backdrop" id="modalBackdrop">
- <div class="compliment-card" id="complimentCard">
-  <div class="c-icon" id="cIcon">💖</div>
-  <div class="c-title" id="cTitle">Заголовок</div>
-  <div class="c-text" id="cText">Текст</div>
-  <button class="c-close" id="closeModalBtn">Вернуться к звёздам 💖</button>
- </div>
-</div>
+        const modalBackdrop = document.getElementById('modalBackdrop'), complimentCard = document.getElementById('complimentCard');
+    const cIcon = document.getElementById('cIcon'), cTitle = document.getElementById('cTitle'), cText = document.getElementById('cText');
+    const counterBox = document.getElementById('counterBox'), finalBtn = document.getElementById('final-btn');
+    const grandFinale = document.getElementById('grand-finale'), closeModalBtn = document.getElementById('closeModalBtn');
+    let isFinalStep = false;
+    closeModalBtn.onclick = () => { modalBackdrop.classList.remove('open'); if (isFinalStep) { isFinalStep = false; closeModalBtn.textContent = 'Вернуться к звёздам 💖'; grandFinale.classList.add('show'); } };
+    modalBackdrop.onclick = e => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('open'); };
 
-<div id="grand-finale">
- <canvas id="fx-canvas"></canvas>
- <div class="finale-box">
-  <div class="finale-hearts">💖👑💖</div>
-  <div class="finale-big-text">Я ТЕБЯ ЛЮБЛЮ,<br>ЛЮБИМАЯ!</div>
-  <div class="finale-sub">Ты — вся моя вселенная. С Новым 2027 годом, моя Лиза 🎄✨<br><br>Спасибо тебе за каждую улыбку, за твоё тепло и за то, что ты есть. Я хочу, чтобы в новом году мы прошли через всё вместе, держась за руки. Я всегда буду рядом — беречь тебя, радовать и обнимать. ❤️</div>
-  <button class="c-close" id="finalClose">Любоваться своей вселенной 🌌</button>
- </div>
-</div>
+    const canvas = document.getElementById('gl'), gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
+    let W = window.innerWidth, H = window.innerHeight;
+    function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
+    resize(); window.onresize = resize;
 
-<script>
-"use strict";
-const $=id=>document.getElementById(id);
-const canvas=$("gl"),layer=$("labels-layer"),modal=$("modalBackdrop");
-const card=$("complimentCard"),counter=$("counterBox"),finalBtn=$("final-btn");
-const finale=$("grand-finale"),closeModal=$("closeModalBtn");
-const cIcon=$("cIcon"),cTitle=$("cTitle"),cText=$("cText");
+    const vs = `attribute vec3 aPos; attribute vec3 aColor; attribute float aSize; attribute float aType; uniform float uTime; uniform float uRotY; uniform float uRotX; uniform float uZoom; uniform float uAspect; varying vec3 vColor; void main() { vec3 p = aPos; if (aType < 0.5) { float a = uTime * 0.24; float c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; } else if (aType < 1.5) { float beat = 1.0 + sin(uTime * 3.1) * 0.055; float a = sin(uTime * 0.8) * 0.38; float c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; p *= beat; p.y -= 4.8; } else { float a = uTime * 0.04; float c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; } float cy = cos(uRotY), sy = sin(uRotY); p.xz = mat2(cy, -sy, sy, cy) * p.xz; float cx = cos(uRotX), sx = sin(uRotX); p.yz = mat2(cx, -sx, sx, cx) * p.yz; float depth = 36.0 + p.z; float fov = 1.85 * uZoom; gl_Position = vec4((p.x * fov) / uAspect, -p.y * fov, 0.0, depth); gl_PointSize = clamp((aSize * sqrt(uZoom) * 16.0) / depth, 1.5, 4.8); vColor = aColor * clamp(38.0 / depth, 0.45, 1.25); }`;
+    const fs = `precision lowp float; varying vec3 vColor; void main() { vec2 c = gl_PointCoord - 0.5; if (dot(c, c) > 0.25) discard; gl_FragColor = vec4(vColor, 1.0); }`;
+    const prog = gl.createProgram(), s1 = gl.createShader(gl.VERTEX_SHADER), s2 = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(s1, vs); gl.compileShader(s1); gl.shaderSource(s2, fs); gl.compileShader(s2);
+    gl.attachShader(prog, s1); gl.attachShader(prog, s2); gl.linkProgram(prog); gl.useProgram(prog);
 
-let W=innerWidth,H=innerHeight;
-let rotY=0,rotX=-.68,velY=0,velX=0;
-let zoom=W<600?.65:.95;
-let openedCount=0,isFinalStep=false;
-let dragging=false,lastX=0,lastY=0,lastPinch=0;
-const activePointers=new Map();
-let gl=null,ctx=null,program=null;
-let uTime,uRotY,uRotX,uZoom,uAspect;
+    const galCount = 1650, heartCount = 750, bgStarsCount = 650, total = galCount + heartCount + bgStarsCount;
+    const posArr = new Float32Array(total * 3), colArr = new Float32Array(total * 3), sizeArr = new Float32Array(total), typeArr = new Float32Array(total);
+    let idx = 0;
+    function addPt(x, y, z, r, g, b, sz, tp) {
+      const p = idx * 3;
+      posArr.set(Float32Array.of(x, y, z), p); colArr.set(Float32Array.of(r, g, b), p);
+      sizeArr.set(Float32Array.of(sz), idx); typeArr.set(Float32Array.of(tp), idx); idx++;
+    }
+    for (let i = 0; i < galCount; i++) {
+      const r = Math.pow(Math.random(), 1.22) * 26.5 + 1.2, branch = (i % 5) * 1.2566, spin = r * 0.42, sp = r / 9.5;
+      let cr = 0.25, cg = 0.85, cb = 1.0;
+      if (r < 6.0) { cr = 1.0; cg = 0.9; cb = 0.65; } else if (r < 12.5) { cr = 1.0; cg = 0.24; cb = 0.68; } else if (r < 19.5) { cr = 0.72; cg = 0.24; cb = 1.0; }
+      addPt(Math.cos(branch + spin) * r + (Math.random() - 0.5) * 2.2 * sp, (Math.random() - 0.5) * 1.1 + 3.2, Math.sin(branch + spin) * r + (Math.random() - 0.5) * 2.2 * sp, cr, cg, cb, 2.1 + Math.random() * 2.3, 0);
+    }
+    for (let j = 0; j < heartCount; j++) {
+      const t = Math.random() * 6.283, u = (Math.random() - 0.5) * 2, sh = 0.86 + Math.random() * 0.16;
+      const hx = 16 * Math.pow(Math.sin(t), 3), hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)), hz = u * 4.5 * Math.sin(t);
+      const isW = j % 4 === 0;
+      addPt(hx * 0.35 * sh, hy * 0.35 * sh, hz * 0.35 * sh, 1.0, isW ? 0.94 : 0.22, isW ? 0.98 : 0.66, 2.3 + Math.random() * 2.0, 1);
+    }
+    for (let k = 0; k < bgStarsCount; k++) {
+      const rad = 14 + Math.random() * 34, th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), p = k % 5;
+      let cr = 1, cg = 1, cb = 1;
+      if (p === 0) { cg = 0.85; cb = 0.35; } else if (p === 1) { cg = 0.35; cb = 0.78; } else if (p === 2) { cr = 0.35; cg = 0.88; } else if (p === 3) { cr = 0.75; cg = 0.45; }
+      addPt(rad * Math.sin(ph) * Math.cos(th), rad * Math.cos(ph), rad * Math.sin(ph) * Math.sin(th), cr, cg, cb, 1.8 + Math.random() * 2.4, 2);
+    }
+    function bindBuf(data, name, size) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); const loc = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); }
+    bindBuf(posArr, 'aPos', 3); bindBuf(colArr, 'aColor', 3); bindBuf(sizeArr, 'aSize', 1); bindBuf(typeArr, 'aType', 1);
+    const uTimeLoc = gl.getUniformLocation(prog, 'uTime'), uRotYLoc = gl.getUniformLocation(prog, 'uRotY'), uRotXLoc = gl.getUniformLocation(prog, 'uRotX'), uZoomLoc = gl.getUniformLocation(prog, 'uZoom'), uAspectLoc = gl.getUniformLocation(prog, 'uAspect');
 
-try{gl=canvas.getContext("webgl",{alpha:false,antialias:false,depth:false});}catch(e){}
-if(!gl)ctx=canvas.getContext("2d");
 
-function resize(){
- W=innerWidth;H=innerHeight;
- const dpr=Math.min(devicePixelRatio||1,2);
- canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
- canvas.style.width=W+"px";canvas.style.height=H+"px";
- if(gl)gl.viewport(0,0,canvas.width,canvas.height);
- else if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0);
- resizeConstellation();
-}
-addEventListener("resize",resize);
-
-const galCount=1650,heartCount=750,bgStarsCount=650;
-const total=galCount+heartCount+bgStarsCount;
-const posArr=new Float32Array(total*3),colArr=new Float32Array(total*3);
-const sizeArr=new Float32Array(total),typeArr=new Float32Array(total);
-let idx=0;
-
-function addPt(x,y,z,r,g,b,sz,tp){
- const p=idx*3;
- posArr[p]=x;posArr[p+1]=y;posArr[p+2]=z;
- colArr[p]=r;colArr[p+1]=g;colArr[p+2]=b;
- sizeArr[idx]=sz;typeArr[idx]=tp;idx++;
-}
-for(let i=0;i<galCount;i++){
- const r=Math.pow(Math.random(),1.22)*26.5+1.2;
- const branch=(i%5)*1.2566,spin=r*.42,sp=r/9.5;
- let cr=.25,cg=.85,cb=1;
- if(r<6){cr=1;cg=.9;cb=.65}
- else if(r<12.5){cr=1;cg=.24;cb=.68}
- else if(r<19.5){cr=.72;cg=.24;cb=1}
- addPt(Math.cos(branch+spin)*r+(Math.random()-.5)*2.2*sp,(Math.random()-.5)*1.1+3.2,Math.sin(branch+spin)*r+(Math.random()-.5)*2.2*sp,cr,cg,cb,2.1+Math.random()*2.3,0);
-}
-for(let j=0;j<heartCount;j++){
- const t=Math.random()*6.283,u=(Math.random()-.5)*2,sh=.86+Math.random()*.16;
- const hx=16*Math.pow(Math.sin(t),3);
- const hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
- const hz=u*4.5*Math.sin(t),isW=j%4===0;
- addPt(hx*.35*sh,hy*.35*sh,hz*.35*sh,1,isW?.94:.22,isW?.98:.66,2.3+Math.random()*2,1);
-}
-for(let k=0;k<bgStarsCount;k++){
- const rad=14+Math.random()*34,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1);
- const p=k%5;let cr=1,cg=1,cb=1;
- if(p===0){cg=.85;cb=.35}else if(p===1){cg=.35;cb=.78}else if(p===2){cr=.35;cg=.88}else if(p===3){cr=.75;cg=.45}
- addPt(rad*Math.sin(ph)*Math.cos(th),rad*Math.cos(ph),rad*Math.sin(ph)*Math.sin(th),cr,cg,cb,1.8+Math.random()*2.4,2);
-}
-
-function shader(type,source){
- const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
- if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(s));gl.deleteShader(s);return null}
- return s;
-}
-if(gl){
- const vs=`attribute vec3 aPos;attribute vec3 aColor;attribute float aSize;attribute float aType;uniform float uTime;uniform float uRotY;uniform float uRotX;uniform float uZoom;uniform float uAspect;varying vec3 vColor;
- void main(){vec3 p=aPos;if(aType<.5){float a=uTime*.24;float c=cos(a),s=sin(a);p.xz=mat2(c,-s,s,c)*p.xz;}else if(aType<1.5){float beat=1.+sin(uTime*3.1)*.055;float a=sin(uTime*.8)*.38;float c=cos(a),s=sin(a);p.xz=mat2(c,-s,s,c)*p.xz;p*=beat;p.y-=4.8;}else{float a=uTime*.04;float c=cos(a),s=sin(a);p.xz=mat2(c,-s,s,c)*p.xz;}float cy=cos(uRotY),sy=sin(uRotY);p.xz=mat2(cy,-sy,sy,cy)*p.xz;float cx=cos(uRotX),sx=sin(uRotX);p.yz=mat2(cx,-sx,sx,cx)*p.yz;float depth=36.+p.z;float fov=1.85*uZoom;gl_Position=vec4((p.x*fov)/uAspect,-p.y*fov,0.,depth);gl_PointSize=clamp((aSize*sqrt(uZoom)*16.)/depth,1.5,4.8);vColor=aColor*clamp(38./depth,.45,1.25);}`;
- const fs=`precision lowp float;varying vec3 vColor;void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(vColor,1.);}`;
- const s1=shader(gl.VERTEX_SHADER,vs),s2=shader(gl.FRAGMENT_SHADER,fs);
- if(s1&&s2){
-  program=gl.createProgram();gl.attachShader(program,s1);gl.attachShader(program,s2);gl.linkProgram(program);
-  if(gl.getProgramParameter(program,gl.LINK_STATUS)){
-   gl.useProgram(program);
-   function bindBuf(data,name,size){
-    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
-    const loc=gl.getAttribLocation(program,name);if(loc<0)return;
-    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);
-   }
-   bindBuf(posArr,"aPos",3);bindBuf(colArr,"aColor",3);bindBuf(sizeArr,"aSize",1);bindBuf(typeArr,"aType",1);
-   uTime=gl.getUniformLocation(program,"uTime");uRotY=gl.getUniformLocation(program,"uRotY");
-   uRotX=gl.getUniformLocation(program,"uRotX");uZoom=gl.getUniformLocation(program,"uZoom");uAspect=gl.getUniformLocation(program,"uAspect");
-  }else{console.error(gl.getProgramInfoLog(program));program=null}
- }
-}
-
-const compliments=[
-["МОЙ ГЛАВНЫЙ ЛУЧИК ☀️","☀️💖","Ты — мой главный лучик","Даже в самый тяжёлый и хмурый день одно твоё сообщение или кружочек сразу поднимают мне настроение. Спасибо, что ты появилась в моей жизни!","linear-gradient(145deg,#5c164e,#9b2266)"],
-["ОБОЖАЮ ТВОЮ УЛЫБКУ 😊","😊✨","Твоя улыбка — чистая магия","Когда ты смеёшься и улыбаешься, всё вокруг становится проще и теплее. Обещай в новом году улыбаться как можно чаще!","linear-gradient(145deg,#4a154b,#b82973)"],
-["МОЯ ВРЕДНАЯ ПРИНЦЕССА 👑","👑😈","Самая милая вредность","Даже когда ты включаешь строгую или вредную мадам, я всё равно знаю, какая ты добрая, искренняя и нежная внутри.","linear-gradient(145deg,#3b185f,#7a288a)"],
-["ТЫ ВНЕ КОНКУРЕНЦИИ 💎","💎✨","Никто с тобой не сравнится","В целой вселенной миллиарды звёзд, но мне нужна только одна — ты. Для меня ты всегда на первом месте и вне конкуренции.","linear-gradient(145deg,#1b2845,#5b2a86)"],
-["С НОВЫМ ГОДОМ, ЛИЗА 🎄","🎄🥂","Волшебного 2027 года!","Пусть в этом году сбудутся все твои мечты, учёба даётся легко, а рядом всегда буду я — чтобы обнять, поддержать и порадовать.","linear-gradient(145deg,#143642,#6b1d5c)"],
-["Я ❤️ ЛИЗУ","❤️‍🔥♾️","Просто о главном","Ты — лучшее, что случилось со мной перед этим Новым годом. Очень сильно тебя ценю и дорожу каждой нашей минутой.","linear-gradient(145deg,#6b0f2b,#a81c51)"],
-["ВСЕГДА РЯДОМ С ТОБОЙ 🛡️","🫂💫","Твоя опора и защита","Если вдруг станет грустно, тяжело или навалится усталость — просто напиши или позвони. Я всегда на твоей стороне.","linear-gradient(145deg,#231942,#5e548e)"],
-["СЛАДКИЙ КУПОН 🍬","🍓🎁","Секретный новогодний купон!","Этот купон даёт тебе право на внезапные вкусняшки, долгие обнимашки и прогулку в любое время, когда ты сама захочешь!","linear-gradient(145deg,#72195a,#c83e74)"],
-["ТВОИ ГЛАЗА КАК КОСМОС 🌌","👀🌌","В них можно утонуть","Каждый раз, когда смотрю на тебя или твои кружочки, ловлю себя на мысли, какая же ты невероятно красивая.","linear-gradient(145deg,#1d1e4e,#6d28d9)"],
-["МОЙ ГЛАВНЫЙ СТИМУЛ 🚀","🔥🚀","Ты делаешь меня лучше","Рядом с тобой хочется двигаться вперёд, решать любые проблемы и становиться сильнее каждый день.","linear-gradient(145deg,#581c87,#be185d)"],
-["НАШИ ОБНИМАШКИ 🤍","🤍✨","Самое уютное место на Земле","Когда обнимаю тебя — время будто останавливается, и все проблемы сразу уходят на второй план.","linear-gradient(145deg,#831843,#db2777)"],
-["МОЯ МАЛЕНЬКАЯ ДЕВОЧКА 🌸","🌸💕","Будь самой счастливой","Я сделаю всё, чтобы в 2027 году твои глаза светились только от счастья и радости, моя хорошая.","linear-gradient(145deg,#4c1d95,#ec4899)"]
-];
-
-const items=[];
-function openCard(index){
- const d=compliments[index],el=items[index].el;
- if(!el.classList.contains("read")){
-  el.classList.add("read");el.textContent="✓ "+d[0];openedCount++;
-  counter.textContent="Открыто комплиментов: "+openedCount+" / 12 💖";
-  playTone(620,.12);
-  if(openedCount===12){
-   counter.textContent="✨ ВСЕ 12 ОТКРЫТЫ! СОЗВЕЗДИЕ СОБРАНО ✨";
-   finalBtn.style.display="block";$("secret-heart").classList.add("unlocked");
-   playTone(880,.3);
-  }
- }
- cIcon.textContent=d[1];cTitle.textContent=d[2];cText.textContent=d[3];
- card.style.background=d[4];closeModal.textContent="Вернуться к звёздам 💖";
- modal.classList.add("open");
-}
-function addTag(i){
- const el=document.createElement("div");el.className="orbit-tag";el.textContent=compliments[i][0];
- el.addEventListener("click",()=>openCard(i));
- layer.appendChild(el);
- items.push({el,radius:9.2+(i%4)*3.6,angle:i/12*6.283,y:2.5-(i%4)*.9,speed:.24+(i%2)*.09,index:i});
-}
-for(let i=0;i<12;i++)addTag(i);
-const hearts=["💖","❤️","💕","💗","💓","💘"];
-for(let i=0;i<34;i++){
- const el=document.createElement("div");el.className="orbit-icon";el.textContent=hearts[i%hearts.length];layer.appendChild(el);
- items.push({el,radius:5.5+Math.random()*19,angle:Math.random()*6.283,y:(Math.random()-.5)*10,speed:.28+Math.random()*.35});
-}
-
-/* СЕКРЕТНОЕ СЕРДЦЕ */
-let heartClicks=0,heartTimer=null;
-$("secret-heart").addEventListener("click",()=>{
- heartClicks++;
- playTone(440+heartClicks*70,.1);
- $("secret-heart").textContent=heartClicks>=5?"💖":"💗";
- clearTimeout(heartTimer);
- heartTimer=setTimeout(()=>{heartClicks=0;$("secret-heart").textContent="💗"},1800);
- if(heartClicks>=5){
-  heartClicks=0;
-  showMessage("💗","Секрет внутри галактики","Знаешь, среди бесконечного количества звёзд есть одна особенная. И это ты, Лиза. Даже если погаснут все остальные — моя любимая звезда всё равно будет светить. ❤️","linear-gradient(145deg,#7f1d1d,#be185d,#6d28d9)");
- }
-});
-function showMessage(icon,title,text,bg){
- cIcon.textContent=icon;cTitle.textContent=title;cText.textContent=text;card.style.background=bg;
- closeModal.textContent="Назад к галактике 💖";modal.classList.add("open");
-}
-
-/* ГЛАВНЫЙ ФИНАЛ */
-function openFinal(){
- if(openedCount<12)return;
- isFinalStep=true;
- showMessage("👑💖🎄","С Новым 2027 годом, моя Лиза!","Ты открыла все 12 звёздочек, но самое главное я оставил напоследок.\n\nСпасибо тебе за каждую улыбку, за твоё тепло, за то, что терпишь мой характер и делаешь меня по-настоящему счастливым. Ты — самый дорогой и близкий мне человек.\n\nЯ хочу, чтобы в новом году мы прошли через всё вместе, держась за руки. Я всегда буду рядом — беречь тебя, радовать и обнимать. С Новым годом, мой главный лучик! ❤️","linear-gradient(145deg,#7f1d1d,#be185d,#6d28d9)");
- closeModal.textContent="Открыть последнее письмо ✨";
-}
-finalBtn.addEventListener("click",openFinal);
-closeModal.addEventListener("click",()=>{
- modal.classList.remove("open");
- if(isFinalStep){isFinalStep=false;finale.classList.add("show");}
-});
-modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open")});
-$("finalClose").addEventListener("click",()=>finale.classList.remove("show"));
-
-/* ЗВУК: генерируется самим браузером, внешние файлы не нужны */
-let audioCtx=null,soundOn=false,ambienceOn=false,masterGain=null,ambientOsc=[];
-function initAudio(){
- if(audioCtx)return;
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC)return;
- audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=0;
- masterGain.connect(audioCtx.destination);
-}
-function playTone(freq=660,duration=.16){
- if(!soundOn)return;
- initAudio();if(!audioCtx)return;
- if(audioCtx.state==="suspended")audioCtx.resume();
- const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- osc.type="sine";osc.frequency.value=freq;
- gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
- gain.gain.exponentialRampToValueAtTime(.12,audioCtx.currentTime+.02);
- gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);
- osc.connect(gain);gain.connect(masterGain);osc.start();osc.stop(audioCtx.currentTime+duration+.03);
-}
-function startAmbience(){
- initAudio();if(!audioCtx)return;
- if(audioCtx.state==="suspended")audioCtx.resume();
- [110,164.81,220].forEach((freq,i)=>{
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type="sine";o.frequency.value=freq;g.gain.value=.012;
-  o.connect(g);g.connect(masterGain);o.start();ambientOsc.push({o,g});
- });
-}
-function stopAmbience(){
- ambientOsc.forEach(v=>{try{v.o.stop()}catch(e){}});
- ambientOsc=[];
-}
-$("soundBtn").addEventListener("click",()=>{
- soundOn=!soundOn;initAudio();
- if(audioCtx){
-  if(audioCtx.state==="suspended")audioCtx.resume();
-  masterGain.gain.setTargetAtTime(soundOn?.65:0,audioCtx.currentTime,.15);
- }
- $("soundBtn").textContent=soundOn?"🔊 Звук: ВКЛ":"🔇 Звук: ВЫКЛ";
- $("soundBtn").classList.toggle("active",soundOn);
- if(soundOn)playTone(660,.2);
-});
-$("ambienceBtn").addEventListener("click",()=>{
- ambienceOn=!ambienceOn;
- if(ambienceOn){initAudio();startAmbience()}
- else stopAmbience();
- $("ambienceBtn").textContent=ambienceOn?"✨ Атмосфера: ВКЛ":"✨ Атмосфера: ВЫКЛ";
- $("ambienceBtn").classList.toggle("active",ambienceOn);
-});
-
-/* УПРАВЛЕНИЕ ГАЛАКТИКОЙ */
-function interactive(target){
- return target.closest(".orbit-tag")||target.closest("#final-btn")||
- target.closest("#controls")||target.closest("#secret-heart")||
- target.closest(".overlay")||target.closest(".modal-backdrop")||
- target.closest("#grand-finale");
-}
-window.addEventListener("pointerdown",e=>{
- if(interactive(e.target))return;
- activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(activePointers.size===1){dragging=true;lastX=e.clientX;lastY=e.clientY;velX=velY=0}
- else if(activePointers.size===2){
-  dragging=false;const p=[...activePointers.values()];
-  lastPinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
- }
-},{passive:true});
-window.addEventListener("pointermove",e=>{
- if(!activePointers.has(e.pointerId))return;
- activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(activePointers.size===1&&dragging){
-  const dx=e.clientX-lastX,dy=e.clientY-lastY;
-  velY=dx*.008;velX=dy*.006;rotY+=velY;
-  rotX=Math.max(-1.15,Math.min(1.15,rotX+velX));
-  lastX=e.clientX;lastY=e.clientY;
- }else if(activePointers.size===2){
-  const p=[...activePointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-  if(lastPinch>0&&d>0)zoom=Math.max(.28,Math.min(2.1,zoom*d/lastPinch));
-  lastPinch=d;
- }
-},{passive:true});
-function endPointer(e){
- activePointers.delete(e.pointerId);
- if(activePointers.size===0){dragging=false;lastPinch=0}
- else if(activePointers.size===1){
-  const p=[...activePointers.values()][0];lastX=p.x;lastY=p.y;dragging=true;
- }
-}
-window.addEventListener("pointerup",endPointer);
-window.addEventListener("pointercancel",endPointer);
-window.addEventListener("wheel",e=>{zoom=Math.max(.28,Math.min(2.1,zoom-e.deltaY*.0008))},{passive:true});
-
-/* РЕЗЕРВНЫЙ РЕНДЕР БЕЗ WEBGL */
-const fallbackStars=Array.from({length:1100},()=>({
- x:(Math.random()-.5)*60,y:(Math.random()-.5)*60,z:(Math.random()-.5)*50,
- color:["#ff6bb5","#ffd166","#9b6bff","#72efdd","#ffffff"][Math.floor(Math.random()*5)],
- size:Math.random()*2+1
-}));
-function project(x,y,z){
- const cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
- const x1=x*cy-z*sy,z1=z*cy+x*sy,y2=y*cx-z1*sx,z2=z1*cx+y*sx;
- const depth=36+z2,fov=H*.925*zoom;
- return{x:W*.5+x1*fov/depth,y:H*.5+y2*fov/depth,depth};
-}
-function drawFallback(){
- if(!ctx)return;
- ctx.fillStyle="#030008";ctx.fillRect(0,0,W,H);
- for(const s of fallbackStars){
-  const p=project(s.x,s.y,s.z);if(p.depth<2)continue;
-  ctx.globalAlpha=Math.min(1,35/p.depth);ctx.fillStyle=s.color;
-  ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.5,s.size*zoom*25/p.depth),0,Math.PI*2);ctx.fill();
- }
- ctx.globalAlpha=1;
-}
-
-/* СОЗВЕЗДИЕ ИЗ ОТКРЫТЫХ ЗВЁЗД */
-const constellation=$("constellation"),cctx=constellation.getContext("2d");
-let tagPositions=[];
-function resizeConstellation(){
- if(!constellation)return;
- const dpr=Math.min(devicePixelRatio||1,2);
- constellation.width=Math.round(innerWidth*dpr);constellation.height=Math.round(innerHeight*dpr);
- constellation.style.width=innerWidth+"px";constellation.style.height=innerHeight+"px";
- cctx.setTransform(dpr,0,0,dpr,0,0);
-}
-function drawConstellation(){
- cctx.clearRect(0,0,W,H);tagPositions=[];
- const opened=items.filter(it=>it.index!==undefined&&it.el.classList.contains("read"));
- opened.forEach(it=>{
-  const a=it.angle+elapsed*it.speed;
-  const p=project(Math.cos(a)*it.radius,it.y+Math.sin(elapsed*1.5+a)*.3,Math.sin(a)*it.radius);
-  if(p.depth>2)tagPositions[it.index]=p;
- });
- cctx.lineWidth=1.5;cctx.strokeStyle="rgba(255,170,230,.65)";
- cctx.shadowColor="#ff55b5";cctx.shadowBlur=9;
- for(let i=0;i<11;i++){
-  const a=tagPositions[i],b=tagPositions[i+1];
-  if(a&&b){cctx.beginPath();cctx.moveTo(a.x,a.y);cctx.lineTo(b.x,b.y);cctx.stroke()}
- }
- if(tagPositions[0]&&tagPositions[11]){
-  cctx.beginPath();cctx.moveTo(tagPositions[0].x,tagPositions[0].y);cctx.lineTo(tagPositions[11].x,tagPositions[11].y);cctx.stroke();
- }
- opened.forEach(it=>{
-  const p=tagPositions[it.index];if(!p)return;
-  cctx.fillStyle="#fff";cctx.beginPath();cctx.arc(p.x,p.y,3.5,0,Math.PI*2);cctx.fill();
- });
- cctx.shadowBlur=0;
-}
-
-/* ПАДАЮЩИЕ ЗВЁЗДЫ И КОМЕТЫ */
-function spawnComet(){
- if(!$("start-toggle").checked||finale.classList.contains("show"))return;
- const el=document.createElement("div");el.className="comet";
- el.style.left=(Math.random()*65-10)+"vw";el.style.top=(Math.random()*40-10)+"vh";
- $("comets").appendChild(el);
- setTimeout(()=>el.remove(),1900);
-}
-setInterval(spawnComet,4500);
-setTimeout(spawnComet,1800);
-
-/* АНИМАЦИЯ */
-let start=performance.now(),prev=start,elapsed=0;
-function render(now){
- const dt=Math.min((now-prev)*.001,.05);prev=now;elapsed=(now-start)*.001;
- if(!dragging&&!modal.classList.contains("open")){
-  rotY+=.22*dt+velY;rotX=Math.max(-1.15,Math.min(1.15,rotX+velX));
-  velY*=.92;velX*=.92;
- }
- if(gl&&program){
-  gl.clearColor(.012,.002,.03,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);
-  gl.uniform1f(uTime,elapsed);gl.uniform1f(uRotY,rotY);gl.uniform1f(uRotX,rotX);
-  gl.uniform1f(uZoom,zoom);gl.uniform1f(uAspect,W/H);gl.drawArrays(gl.POINTS,0,total);
- }else drawFallback();
-
- const cosX=Math.cos(rotX),sinX=Math.sin(rotX),cosY=Math.cos(rotY),sinY=Math.sin(rotY);
- const fov=H*.925*zoom,cx=W*.5,cy=H*.5;
- items.forEach(it=>{
-  const a=it.angle+elapsed*it.speed,x=Math.cos(a)*it.radius,z=Math.sin(a)*it.radius;
-  const y=it.y+Math.sin(elapsed*1.5+a)*.3;
-  const x1=x*cosY-z*sinY,z1=z*cosY+x*sinY,y2=y*cosX-z1*sinX,z2=z1*cosX+y*sinX,depth=36+z2;
-  if(depth<=2){it.el.style.opacity="0";return}
-  const sc=Math.max(.45,Math.min(1.35,(fov/depth)/19));
-  it.el.style.transform="translate3d("+(cx+x1*fov/depth)+"px,"+(cy+y2*fov/depth)+"px,0) translate(-50%,-50%) scale("+sc+")";
-  it.el.style.opacity=Math.max(.38,Math.min(1,29/depth));
-  it.el.style.pointerEvents=it.el.classList.contains("orbit-tag")?"auto":"none";
- });
- if(openedCount>=12){
-  const depth=36-5.5*sinX;
-  if(depth>2){
-   const sc=Math.max(.65,Math.min(1.35,(fov/depth)/19));
-   finalBtn.style.transform="translate3d("+cx+"px,"+(cy-5.5*cosX*fov/depth)+"px,0) translate(-50%,-50%) scale("+sc+")";
-  }
- }
- drawConstellation();
- requestAnimationFrame(render);
-}
-resize();requestAnimationFrame(render);
-
-/* ФЕЙЕРВЕРКИ */
-const fx=$("fx-canvas"),fctx=fx.getContext("2d");
-let sparks=[],lastBoom=0;
-function resizeFx(){
- const dpr=Math.min(devicePixelRatio||1,2);
- fx.width=Math.round(innerWidth*dpr);fx.height=Math.round(innerHeight*dpr);
- fx.style.width=innerWidth+"px";fx.style.height=innerHeight+"px";
- fctx.setTransform(dpr,0,0,dpr,0,0);
-}
-resizeFx();addEventListener("resize",resizeFx);
-function boom(x,y){
- const cols=["#ff2a85","#ffd166","#ff8ac4","#72efdd","#ffffff"];
- for(let i=0;i<42;i++){
-  const a=Math.random()*6.283,sp=1.5+Math.random()*4.5;
-  sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:cols[i%5],heart:i%6===0});
- }
-}
-function runFx(now){
- if(finale.classList.contains("show")){
-  fctx.clearRect(0,0,innerWidth,innerHeight);
-  if(now-lastBoom>650){lastBoom=now;boom(innerWidth*(.2+Math.random()*.6),innerHeight*(.2+Math.random()*.45))}
-  sparks.forEach(s=>{
-   s.x+=s.vx;s.y+=s.vy;s.vy+=.04;s.life-=.016;
-   if(s.life>0){
-    fctx.globalAlpha=s.life;
-    if(s.heart){fctx.font="16px sans-serif";fctx.fillText("💖",s.x,s.y)}
-    else{fctx.fillStyle=s.c;fctx.beginPath();fctx.arc(s.x,s.y,2.4,0,6.283);fctx.fill()}
-   }
-  });
-  sparks=sparks.filter(s=>s.life>0);fctx.globalAlpha=1;
- }
- requestAnimationFrame(runFx);
-}
-requestAnimationFrame(runFx);
-</script>
+        const layer = document.getElementById('labels-layer'), items = new Array();
+    let wasMoved = false, openedCount = 0;
+    function addTag(i, label, icon, title, text, bg) {
+      const el = document.createElement('div'); el.className = 'orbit-tag'; el.textContent = label;
+      let isRead = false;
+      const openCard = e => {
+        e.stopPropagation();
+        if (!isRead) { isRead = true; openedCount++; el.classList.add('read'); el.textContent = '✓ ' + label; counterBox.textContent = 'Открыто открыток: ' + openedCount + ' / 12 💖'; if (openedCount >= 12) { counterBox.textContent = '✨ ВСЕ 12 ОТКРЫТОК ОТКРЫТЫ! НАЖМИ НА СЕРДЦЕ ✨'; finalBtn.style.display = 'block'; } }
+        cIcon.textContent = icon; cTitle.textContent = title; cText.textContent = text; complimentCard.style.background = bg; modalBackdrop.classList.add('open');
+      };
+      el.onclick = openCard; el.ontouchend = e => { if (!wasMoved) openCard(e); };
+      layer.appendChild(el);
+      items.push({ el, radius: 9.2 + (i % 4) * 3.6, angle: (i / 12) * 6.283, y: 2.5 - (i % 4) * 0.9, speed: 0.24 + (i % 2) * 0.09 });
+    }
+    addTag(0, 'МОЙ ГЛАВНЫЙ ЛУЧИК ☀️', '☀️💖', 'Ты — мой главный лучик', 'Даже в самый тяжёлый и хмурый день одно твоё сообщение или кружочек сразу поднимают мне настроение. Спасибо, что ты появилась в моей жизни!', 'linear-gradient(145deg, #5c164e, #9b2266)');
+    addTag(1, 'ОБОЖАЮ ТВОЮ УЛЫБКУ 😊', '😊✨', 'Твоя улыбка — чистая магия', 'Когда ты смеёшься и улыбаешься, всё вокруг становится проще и теплее. Обещай в новом году улыбаться как можно чаще!', 'linear-gradient(145deg, #4a154b, #b82973)');
+    addTag(2, 'МОЯ ВРЕДНАЯ ПРИНЦЕССА 👑', '👑😈', 'Самая милая вредность', 'Даже когда ты включаешь строгую или вредную мадам, я всё равно знаю, какая ты добрая, искренняя и нежная внутри.', 'linear-gradient(145deg, #3b185f, #7a288a)');
+    addTag(3, 'ТЫ ВНЕ КОНКУРЕНЦИИ 💎', '💎✨', 'Никто с тобой не сравнится', 'В целой вселенной миллиарды звёзд, но мне нужна только одна — ты. Для меня ты всегда на первом месте и вне конкуренции.', 'linear-gradient(145deg, #1b2845, #5b2a86)');
+    addTag(4, 'С НОВЫМ ГОДОМ, ЛИЗА 🎄', '🎄🥂', 'Волшебного 2027 года!', 'Пусть в этом году сбудутся все твои мечты, учёба даётся легко, а рядом всегда буду я — чтобы обнять, поддержать и порадовать.', 'linear-gradient(145deg, #143642, #6b1d5c)');
+    addTag(5, 'Я ❤️ ЛИЗУ', '❤️‍🔥♾️', 'Просто о главном', 'Ты — лучшее, что случилось со мной перед этим Новым годом. Очень сильно тебя ценю и дорожу каждой нашей минутой.', 'linear-gradient(145deg, #6b0f2b, #a81c51)');
+    addTag(6, 'ВСЕГДА РЯДОМ С ТОБОЙ 🛡️', '🫂💫', 'Твоя опора и защита', 'Если вдруг станет грустно, тяжело или навалится усталость — просто напиши или позвони. Я всегда на твоей стороне.', 'linear-gradient(145deg, #231942, #5e548e)');
+    addTag(7, 'СЛАДКИЙ КУПОН 🍬', '🍓🎁', 'Секретный новогодний купон!', 'Этот купон даёт тебе право на внезапные вкусняшки, долгие обнимашки и прогулку в любое время, когда ты сама захочешь!', 'linear-gradient(145deg, #72195a, #c83e74)');
+    addTag(8, 'ТВОИ ГЛАЗА КАК КОСМОС 🌌', '👀🌌', 'В них можно утонуть', 'Каждый раз, когда смотрю на тебя или твои кружочки, ловлю себя на мысли, какая же ты невероятно красивая.', 'linear-gradient(145deg, #1d1e4e, #6d28d9)');
+    addTag(9, 'МОЙ ГЛАВНЫЙ СТИМУЛ 🚀', '🔥🚀', 'Ты делаешь меня лучше', 'Рядом с тобой хочется двигаться вперёд, решать любые проблемы и становиться сильнее каждый день.', 'linear-gradient(145deg, #581c87, #be185d)');
+    addTag(10, 'НАШИ ОБНИМАШКИ 🤍', '🤍✨', 'Самое уютное место на Земле', 'Когда обнимаю тебя — время будто останавливается, и все проблемы сразу уходят на второй план.', 'linear-gradient(145deg, #831843, #db2777)');
+    addTag(11, 'МОЯ МАЛЕНЬКАЯ ДЕВОЧКА 🌸', '🌸💕', 'Будь самой счастливой', 'Я сделаю всё, чтобы в 2027 году твои глаза светились только от счастья и радости, моя хорошая.', 'linear-gradient(145deg, #4c1d95, #ec4899)');
+    const openFinal = e => { e.stopPropagation(); isFinalStep = true; cIcon.textContent = '👑💖🎄'; cTitle.textContent = 'С Новым 2027 годом, моя Лиза!'; cText.textContent = 'Ты открыла все 12 звёздочек, но самое главное я оставил напоследок.\n\nСпасибо тебе за каждую улыбку, за твоё тепло, за то, что терпишь мой характер и делаешь меня по-настоящему счастливым. Ты — самый дорогой и близкий мне человек.\n\nЯ хочу, чтобы в новом году мы прошли через всё вместе, держась за руки. Я всегда буду рядом — беречь тебя, радовать и обнимать. С Новым годом, мой главный лучик! ❤️'; complimentCard.style.background = 'linear-gradient(145deg, #7f1d1d, #be185d, #6d28d9)'; closeModalBtn.textContent = 'Нажми сюда... ✨'; modalBackdrop.classList.add('open'); };
+    finalBtn.onclick = openFinal; finalBtn.ontouchend = e => { if (!wasMoved) openFinal(e); };
+    const hearts = '💖❤️💕💗💓💘';
+    for (let i = 0; i < 34; i++) { const el = document.createElement('div'); el.className = 'orbit-icon'; el.textContent = hearts.slice((i % 6) * 2, (i % 6) * 2 + 2); layer.appendChild(el); items.push({ el, radius: 5.5 + Math.random() * 19, angle: Math.random() * 6.283, y: (Math.random() - 0.5) * 10, speed: 0.28 + Math.random() * 0.35 }); }
+    let rotY = 0, rotX = -0.68, velY = 0, velX = 0, zoom = W < 600 ? 0.65 : 0.95, isDragging = false, lastX = 0, lastY = 0, lastPinch = 0;
+    window.onmousedown = e => { if (!e.target.closest('.overlay') && !e.target.closest('.modal-backdrop') && !e.target.closest('#grand-finale')) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = e.clientX; lastY = e.clientY; } };
+    window.onmouseup = () => isDragging = false;
+    window.onmousemove = e => { if (!isDragging) return; const dx = e.clientX - lastX, dy = e.clientY - lastY; if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wasMoved = true; velY = dx * 0.0065; velX = dy * 0.0055; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = e.clientX; lastY = e.clientY; };
+    window.ontouchstart = e => { if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop') || e.target.closest('#grand-finale')) return; const t0 = e.touches.item(0), t1 = e.touches.item(1); if (e.touches.length === 1 && t0) { isDragging = true; wasMoved = false; velY = velX = 0; lastX = t0.clientX; lastY = t0.clientY; } else if (e.touches.length === 2 && t0 && t1) { isDragging = false; lastPinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); } };
+    window.ontouchend = () => { isDragging = false; lastPinch = 0; };
+    window.ontouchmove = e => { if (e.target.closest('.overlay') || e.target.closest('.modal-backdrop') || e.target.closest('#grand-finale')) return; const t0 = e.touches.item(0), t1 = e.touches.item(1); if (e.touches.length === 1 && isDragging && t0) { const dx = t0.clientX - lastX, dy = t0.clientY - lastY; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) wasMoved = true; velY = dx * 0.0085; velX = dy * 0.0065; rotY += velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); lastX = t0.clientX; lastY = t0.clientY; } else if (e.touches.length === 2 && t0 && t1) { const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); if (lastPinch > 0 && d > 0) zoom = Math.max(0.28, Math.min(2.1, zoom * (d / lastPinch))); lastPinch = d; } };
+    window.onwheel = e => { zoom = Math.max(0.28, Math.min(2.1, zoom - e.deltaY * 0.0008)); };
+    let prev = performance.now(); const start = prev;
+    function render(now) {
+      const dt = Math.min((now - prev) * 0.001, 0.05); prev = now; const t = (now - start) * 0.001;
+      if (!isDragging && !modalBackdrop.classList.contains('open')) { rotY += 0.22 * dt + velY; rotX = Math.max(-1.15, Math.min(1.15, rotX + velX)); velY *= 0.92; velX *= 0.92; }
+      gl.clearColor(0.012, 0.002, 0.03, 1.0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uTimeLoc, t); gl.uniform1f(uRotYLoc, rotY); gl.uniform1f(uRotXLoc, rotX); gl.uniform1f(uZoomLoc, zoom); gl.uniform1f(uAspectLoc, W / H);
+      gl.drawArrays(gl.POINTS, 0, total);
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX), fov = H * 0.925 * zoom, cx = W * 0.5, cy = H * 0.5;
+      items.forEach(it => { const a = it.angle + t * it.speed, x = Math.cos(a) * it.radius, z = Math.sin(a) * it.radius, y = it.y + Math.sin(t * 1.5 + a) * 0.3; const x1 = x * cosY - z * sinY, z1 = z * cosY + x * sinY, y2 = y * cosX - z1 * sinX, z2 = z1 * cosX + y * sinX, depth = 36.0 + z2; if (depth <= 2) return; const sc = Math.max(0.45, Math.min(1.35, (fov / depth) / 19)); it.el.style.transform = 'translate3d(' + (cx + x1 * (fov / depth)).toFixed(1) + 'px,' + (cy + y2 * (fov / depth)).toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + sc.toFixed(2) + ')'; it.el.style.opacity = Math.max(0.38, Math.min(1, 29 / depth)).toFixed(2); });
+      if (openedCount >= 12) { const hy = -5.5 * cosX, hz = -5.5 * sinX, hDepth = 36.0 + hz; if (hDepth > 2) { const hSc = Math.max(0.65, Math.min(1.35, (fov / hDepth) / 19)); finalBtn.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + (cy + hy * (fov / hDepth)).toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + hSc.toFixed(2) + ')'; } }
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+        const fx = document.getElementById('fx-canvas'), fctx = fx.getContext('2d');
+    let sparks = new Array();
+    function boom(x, y) {
+      const cols = '#ff2a85,#ffd166,#ff8ac4,#72efdd,#ffffff';
+      for (let i = 0; i < 42; i++) {
+        const a = Math.random() * 6.283, sp = 1.5 + Math.random() * 4.5, c = cols.split(',').at(i % 5);
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c, heart: i % 6 === 0 });
+      }
+    }
+    let lastBoom = 0;
+    function runFx(now) {
+      if (grandFinale.classList.contains('show')) {
+        if (fx.width !== window.innerWidth) { fx.width = window.innerWidth; fx.height = window.innerHeight; }
+        fctx.clearRect(0, 0, fx.width, fx.height);
+        if (now - lastBoom > 650) { lastBoom = now; boom(fx.width * (0.2 + Math.random() * 0.6), fx.height * (0.2 + Math.random() * 0.45)); }
+        sparks.forEach(s => {
+          s.x += s.vx; s.y += s.vy; s.vy += 0.04; s.life -= 0.016;
+          if (s.life > 0) {
+            fctx.globalAlpha = s.life;
+            if (s.heart) { fctx.font = '16px sans-serif'; fctx.fillText('💖', s.x, s.y); }
+            else { fctx.fillStyle = s.c; fctx.beginPath(); fctx.arc(s.x, s.y, 2.4, 0, 6.283); fctx.fill(); }
+          }
+        });
+        sparks = sparks.filter(s => s.life > 0);
+      }
+      requestAnimationFrame(runFx);
+    }
+    requestAnimationFrame(runFx);
+  </script>
 </body>
 </html>
