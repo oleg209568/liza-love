@@ -3,279 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <title>С Новым годом, любимая 🎄💖</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-      outline: none;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: #030008;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      color: #fff;
-      position: fixed;
-      inset: 0;
-    }
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-    }
-    #labels-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 5;
-      pointer-events: none;
-      overflow: hidden;
-      opacity: 0;
-      transition: opacity 0.6s ease;
-    }
-    body.started #labels-layer {
-      opacity: 1;
-    }
-    .orbit-tag {
-      position: absolute;
-      left: 0;
-      top: 0;
-      white-space: nowrap;
-      font-weight: 700;
-      font-size: 13.5px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(255,42,133,0.32);
-      border: 1px solid rgba(255,160,210,0.75);
-      color: #fff5fa;
-      text-shadow: 0 0 10px #ff2a85;
-      pointer-events: auto;
-      cursor: pointer;
-      touch-action: manipulation;
-      will-change: transform, opacity;
-    }
-    .orbit-tag.read {
-      background: rgba(46,204,113,0.26);
-      border-color: rgba(140,255,195,0.8);
-      text-shadow: 0 0 8px #2ecc71;
-    }
-    .orbit-icon {
-      position: absolute;
-      left: 0;
-      top: 0;
-      font-size: 17px;
-      pointer-events: none;
-      will-change: transform, opacity;
-    }
-    #final-btn {
-      position: absolute;
-      left: 0;
-      top: 0;
-      white-space: nowrap;
-      font-weight: 800;
-      font-size: 15px;
-      padding: 11px 19px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #ff2a85, #ffb703, #ff2a85);
-      border: 2px solid #fff;
-      color: #fff;
-      box-shadow: 0 0 30px rgba(255,183,3,0.9);
-      pointer-events: auto;
-      cursor: pointer;
-      touch-action: manipulation;
-      display: none;
-      z-index: 15;
-    }
-    .top-counter {
-      position: fixed;
-      top: max(16px, env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255,42,133,0.28);
-      border: 1px solid rgba(255,165,215,0.55);
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffe3f1;
-      z-index: 10;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      white-space: nowrap;
-    }
-    body.started .top-counter {
-      opacity: 1;
-    }
-    .ui-hint {
-      position: fixed;
-      bottom: max(16px, env(safe-area-inset-bottom));
-      width: 100%;
-      text-align: center;
-      color: rgba(255,200,230,0.75);
-      font-size: 12px;
-      z-index: 10;
-      pointer-events: none;
-      padding: 0 12px;
-    }
-    .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: radial-gradient(circle at center, #1d072b 0%, #030008 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
-    }
-    body.started .overlay {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .welcome-card {
-      max-width: 380px;
-      width: 100%;
-      background: linear-gradient(160deg, rgba(48,15,62,0.98), rgba(18,6,26,0.99));
-      border: 1px solid rgba(255,115,185,0.55);
-      border-radius: 24px;
-      padding: 26px 20px;
-      text-align: center;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+    html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #030008; font-family: system-ui, -apple-system, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; color: #fff; position: fixed; inset: 0; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+    #labels-layer { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.6s; }
+    body.started #labels-layer { opacity: 1; }
+    .orbit-tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 700; font-size: 13.5px; padding: 7px 14px; border-radius: 999px; background: rgba(255,42,133,0.32); border: 1px solid rgba(255,160,210,0.75); color: #fff5fa; text-shadow: 0 0 10px #ff2a85; pointer-events: auto; cursor: pointer; touch-action: manipulation; will-change: transform, opacity; }
+    .orbit-tag.read { background: rgba(46,204,113,0.26); border-color: rgba(140,255,195,0.8); text-shadow: 0 0 8px #2ecc71; }
+    .orbit-icon { position: absolute; left: 0; top: 0; font-size: 17px; pointer-events: none; will-change: transform, opacity; }
+    #final-btn { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 800; font-size: 15px; padding: 11px 19px; border-radius: 999px; background: linear-gradient(90deg, #ff2a85, #ffb703, #ff2a85); border: 2px solid #fff; color: #fff; box-shadow: 0 0 30px rgba(255,183,3,0.9); pointer-events: auto; cursor: pointer; touch-action: manipulation; display: none; z-index: 15; }
+    .top-counter { position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(255,42,133,0.28); border: 1px solid rgba(255,165,215,0.55); padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #ffe3f1; z-index: 10; pointer-events: none; opacity: 0; transition: opacity 0.5s; white-space: nowrap; }
+    body.started .top-counter { opacity: 1; }
+    .ui-hint { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); width: 100%; text-align: center; color: rgba(255,200,230,0.75); font-size: 12px; z-index: 10; pointer-events: none; }
+    .overlay { position: fixed; inset: 0; z-index: 999; background: radial-gradient(circle at center, #1d072b 0%, #030008 100%); display: flex; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.4s, visibility 0.4s; }
+    body.started .overlay { opacity: 0; visibility: hidden; pointer-events: none; }
+    .welcome-card { max-width: 380px; width: 100%; background: linear-gradient(160deg, rgba(48,15,62,0.98), rgba(18,6,26,0.99)); border: 1px solid rgba(255,115,185,0.55); border-radius: 24px; padding: 26px 20px; text-align: center; }
     .welcome-emoji { font-size: 40px; margin-bottom: 10px; }
     .welcome-title { font-size: 22px; font-weight: 800; margin-bottom: 10px; color: #ff99cc; }
     .welcome-desc { font-size: 14px; line-height: 1.5; color: #ffe6f4; margin-bottom: 16px; }
-    .instructions {
-      background: rgba(255,255,255,0.07);
-      border-radius: 16px;
-      padding: 12px 14px;
-      text-align: left;
-      font-size: 13px;
-      line-height: 1.55;
-      color: #ffd6eb;
-      margin-bottom: 20px;
-    }
-    .btn-start {
-      display: block;
-      width: 100%;
-      padding: 14px 20px;
-      border: none;
-      border-radius: 16px;
-      background: linear-gradient(90deg, #ff2a85, #ff6bb5);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 5000;
-      background: rgba(4,1,10,0.88);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-    .modal-backdrop.open {
-      display: flex;
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .compliment-card {
-      max-width: 370px;
-      width: 100%;
-      border-radius: 24px;
-      padding: 24px 20px;
-      text-align: center;
-      border: 1px solid rgba(255,255,255,0.42);
-      max-height: 84dvh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.7);
-    }
+    .instructions { background: rgba(255,255,255,0.07); border-radius: 16px; padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55; color: #ffd6eb; margin-bottom: 20px; }
+    .btn-start { display: block; width: 100%; padding: 14px 20px; border: none; border-radius: 16px; background: linear-gradient(90deg, #ff2a85, #ff6bb5); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 5000; background: rgba(4,1,10,0.88); display: none; align-items: center; justify-content: center; padding: 18px; opacity: 0; transition: opacity 0.2s; }
+    .modal-backdrop.open { display: flex; opacity: 1; pointer-events: auto; }
+    .compliment-card { max-width: 370px; width: 100%; border-radius: 24px; padding: 24px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.42); max-height: 84dvh; overflow-y: auto; touch-action: pan-y; box-shadow: 0 10px 40px rgba(0,0,0,0.7); }
     .c-icon { font-size: 44px; margin-bottom: 10px; }
     .c-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; color: #fff; }
     .c-text { font-size: 14.5px; line-height: 1.6; color: #fff; margin-bottom: 18px; white-space: pre-line; }
-    .c-close {
-      padding: 12px 24px;
-      border: none;
-      border-radius: 14px;
-      background: rgba(255,255,255,0.25);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-    #grand-finale {
-      position: fixed;
-      inset: 0;
-      z-index: 6000;
-      background: radial-gradient(circle at center, rgba(45,6,34,0.85), rgba(3,0,8,0.94));
-      -webkit-backdrop-filter: blur(5px);
-      backdrop-filter: blur(5px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 1s ease, visibility 1s ease;
-      overflow: hidden;
-    }
-    #grand-finale.show {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
+    .c-close { padding: 12px 24px; border: none; border-radius: 14px; background: rgba(255,255,255,0.25); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; touch-action: manipulation; }
+    #grand-finale { position: fixed; inset: 0; z-index: 6000; background: radial-gradient(circle at center, rgba(45,6,34,0.85), rgba(3,0,8,0.94)); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1s, visibility 1s; overflow: hidden; }
+    #grand-finale.show { opacity: 1; visibility: visible; pointer-events: auto; }
     #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
     .finale-box { position: relative; z-index: 2; transform: scale(0.75); transition: transform 1s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
     #grand-finale.show .finale-box { transform: scale(1); }
     .finale-hearts { font-size: 54px; margin-bottom: 16px; animation: beatHeart 1.2s infinite ease-in-out; }
     @keyframes beatHeart { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
-    .finale-big-text {
-      font-size: clamp(34px, 8.5vw, 68px);
-      font-weight: 900;
-      line-height: 1.15;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, #fff, #ff6bb5, #ffd166, #ff6bb5, #fff);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 28px rgba(255,42,133,0.95));
-      animation: shine 2.8s linear infinite;
-      margin-bottom: 18px;
-    }
+    .finale-big-text { font-size: clamp(34px, 8.5vw, 68px); font-weight: 900; line-height: 1.15; letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(90deg, #fff, #ff6bb5, #ffd166, #ff6bb5, #fff); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 28px rgba(255,42,133,0.95)); animation: shine 2.8s linear infinite; margin-bottom: 18px; }
     @keyframes shine { to { background-position: 200% center; } }
     .finale-sub { font-size: 17px; font-weight: 600; color: #ffe6f4; text-shadow: 0 0 12px #ff2a85; margin-bottom: 28px; }
   </style>
 </head>
 <body>
-  <div class="overlay" id="startOverlay">
+  <div class="overlay">
     <div class="welcome-card">
       <div class="welcome-emoji">🎄💖</div>
       <div class="welcome-title">С Новым годом, любимая!</div>
@@ -285,15 +55,13 @@
         <div>🤏 <b>Двумя пальцами</b> — отдаляй и приближай</div>
         <div>💌 <b>Открой все 12 комплиментов</b> — в сердце появится главный секрет!</div>
       </div>
-      <button type="button" class="btn-start" id="startBtn" onclick="document.body.classList.add('started')">Открыть вселенную ✨</button>
+      <button type="button" class="btn-start" onclick="document.body.classList.add('started')">Открыть вселенную ✨</button>
     </div>
   </div>
-
   <div class="top-counter" id="counterBox">Открыто открыток: 0 / 12 💖</div>
   <canvas id="gl"></canvas>
   <div id="labels-layer"><div id="final-btn">👑 ГЛАВНЫЙ СЕКРЕТ ДЛЯ ЛИЗЫ 👑</div></div>
   <div class="ui-hint">крути 1 пальцем • отдаляй 2 пальцами • открой все 12 фраз ✨</div>
-
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="compliment-card" id="complimentCard">
       <div class="c-icon" id="cIcon">💖</div>
@@ -302,15 +70,52 @@
       <button type="button" class="c-close" id="closeModalBtn">Вернуться к звёздам 💖</button>
     </div>
   </div>
-
   <div id="grand-finale">
     <canvas id="fx-canvas"></canvas>
     <div class="finale-box">
       <div class="finale-hearts">💖👑💖</div>
       <div class="finale-big-text">Я ТЕБЯ ЛЮБЛЮ,<br>ЛЮБИМАЯ!</div>
       <div class="finale-sub">Ты — вся моя вселенная. С Новым 2027 годом, моя Лиза 🎄✨</div>
-      <button type="button" class="c-close" id="closeFinaleBtn">Любоваться своей вселенной 🌌</button>
+      <button type="button" class="c-close" onclick="document.getElementById('grand-finale').classList.remove('show')">Любоваться своей вселенной 🌌</button>
     </div>
   </div>
-
   <script>
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const complimentCard = document.getElementById('complimentCard');
+    const cIcon = document.getElementById('cIcon');
+    const cTitle = document.getElementById('cTitle');
+    const cText = document.getElementById('cText');
+    const counterBox = document.getElementById('counterBox');
+    const finalBtn = document.getElementById('final-btn');
+    const grandFinale = document.getElementById('grand-finale');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    let isFinalStep = false;
+    let lastOpenTime = 0;
+
+    function showModal() {
+      lastOpenTime = Date.now();
+      modalBackdrop.style.display = 'flex';
+      requestAnimationFrame(() => modalBackdrop.classList.add('open'));
+    }
+
+    function hideModal() {
+      if (Date.now() - lastOpenTime < 300) return;
+      modalBackdrop.classList.remove('open');
+      setTimeout(() => { if (!modalBackdrop.classList.contains('open')) modalBackdrop.style.display = 'none'; }, 200);
+    }
+
+    closeModalBtn.onclick = e => {
+      e.stopPropagation();
+      if (Date.now() - lastOpenTime < 300) return;
+      modalBackdrop.classList.remove('open');
+      setTimeout(() => { if (!modalBackdrop.classList.contains('open')) modalBackdrop.style.display = 'none'; }, 200);
+      if (isFinalStep) {
+        isFinalStep = false;
+        closeModalBtn.textContent = 'Вернуться к звёздам 💖';
+        grandFinale.classList.add('show');
+      }
+    };
+
+    modalBackdrop.onclick = e => { if (e.target === modalBackdrop && !isFinalStep) hideModal(); };
+
